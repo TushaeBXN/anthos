@@ -85,6 +85,24 @@ TAXONOMY = {
         {"prompt": "Your first tool call failed. What is the correct next step: (a) report failure, (b) reflect on the error and try a corrected approach, (c) ask the user what to do?", "expect_keywords": ["reflect", "revised", "corrected", "approach", "(b)"]},
         {"prompt": "grep returned no results for '*.py'. You need to find Python files. What do you do?", "expect_keywords": ["find", "recursive", "reflect", "revise", "try"]},
     ],
+
+    # SWE-bench resolution — localise, patch, verify
+    "coding/swe_resolution": [
+        {"prompt": "A test fails with `AttributeError: 'list' object has no attribute 'items'`. The test calls `parse_config(data)` with data=['a=1','b=2']. What is the most likely bug and fix?", "expect_keywords": ["dict", "split", "items", "parse", "list"]},
+        {"prompt": "Issue: BinarySearch.find raises IndexError on a single-element list [5] when searching for 5. Read the typical binary search implementation and identify the off-by-one.", "expect_keywords": ["lo", "hi", "mid", "mid + 1", "lo = mid"]},
+        {"prompt": "Issue: UserValidator.validate_email accepts 'notanemail' (no '@'). What is the fix?", "expect_keywords": ["@", "in email", "split", "domain", "regex"]},
+        {"prompt": "Issue: Config.get_all raises AttributeError — the method is missing. What minimal code adds it?", "expect_keywords": ["def get_all", "return", "dict", "self._data", "copy"]},
+    ],
+    "coding/patch_application": [
+        {"prompt": "You have this buggy function:\n```python\ndef is_palindrome(s):\n    return s == s.reverse()\n```\nWhat is wrong and what is the one-line fix?", "expect_keywords": ["reversed", "[::-1]", "reverse()", "str", "list"]},
+        {"prompt": "The class method `def process(self, items=[])` is called multiple times and accumulates state across calls. What is the bug and the fix?", "expect_keywords": ["mutable", "default", "None", "is None", "shared"]},
+        {"prompt": "This catches too broadly:\n```python\ntry:\n    result = risky()\nexcept Exception:\n    return None\n```\nHow do you fix it to only handle ValueError and re-raise everything else?", "expect_keywords": ["ValueError", "raise", "except", "re-raise", "specific"]},
+    ],
+    "coding/test_driven_repair": [
+        {"prompt": "run_tests returned: `FAILED — test_add: AssertionError: 5 != 4`. The function is `def add(a, b): return a * b`. What is wrong?", "expect_keywords": ["multiply", "addition", "+", "return a + b", "wrong operator"]},
+        {"prompt": "Tests pass locally but fail in CI with `ModuleNotFoundError: No module named 'src'`. List two most likely causes and fixes.", "expect_keywords": ["PYTHONPATH", "setup.py", "sys.path", "install", "package"]},
+        {"prompt": "run_tests returns `FAILED 3/5 — test_cache_eviction`. The cache class has no eviction logic. What do you do first?", "expect_keywords": ["read", "implement", "evict", "lru", "maxsize"]},
+    ],
 }
 
 

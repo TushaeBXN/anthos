@@ -69,7 +69,9 @@ def stage_merge(cfg: dict, skip_existing: bool) -> None:
 
 def stage_sft(cfg: dict, skip_existing: bool) -> None:
     p = cfg["paths"]
-    sft_data = Path(p["sft_data"])
+    sft_data = Path(p["sft_data"])          # combined output
+    sft_reasoning = Path("data/anthos_sft_reasoning.jsonl")
+    swe_data = Path(p.get("swe_data", "data/swe_trajectories.jsonl"))
     sft_out = Path(p["sft"])
     merged_out = sft_out / "merged"
 
@@ -77,15 +79,39 @@ def stage_sft(cfg: dict, skip_existing: bool) -> None:
         LOG.info("[sft] already exists, skipping")
         return
 
-    if not sft_data.exists():
+    # 1. Generate synthetic SFT traces (request-driven, trigger-driven, failure-repair)
+    if not sft_reasoning.exists():
         run(
             [
                 sys.executable, str(DATA_SCRIPTS / "generate_sft_data.py"),
-                "--out", str(sft_data),
+                "--out", str(sft_reasoning),
                 "--coding", str(cfg.get("sft_data", {}).get("coding", 800)),
             ],
             Path("logs/sft_data.log"),
         )
+
+    # 2. Ingest SWE-ZERO/HERO trajectories (highest-leverage data for coding resolution)
+    if not swe_data.exists():
+        run(
+            [
+                sys.executable, str(DATA_SCRIPTS / "ingest_swe_trajectories.py"),
+                "--out", str(swe_data),
+                "--max", str(cfg.get("sft_data", {}).get("swe_max", 5000)),
+            ],
+            Path("logs/swe_ingest.log"),
+        )
+
+    # 3. Merge both corpora into the combined SFT file
+    if not sft_data.exists():
+        import shutil
+        LOG.info("[sft] merging %s + %s → %s", sft_reasoning, swe_data, sft_data)
+        sft_data.parent.mkdir(parents=True, exist_ok=True)
+        with sft_data.open("w") as fout:
+            for src in [sft_reasoning, swe_data]:
+                if src.exists():
+                    with src.open() as fin:
+                        shutil.copyfileobj(fin, fout)
+        LOG.info("[sft] combined corpus: %d bytes", sft_data.stat().st_size)
 
     run(
         [
