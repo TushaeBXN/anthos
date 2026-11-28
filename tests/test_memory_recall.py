@@ -5,6 +5,7 @@ import sys
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "tools"))  # memory_recall.py lives here
 
 import memory_recall as M
 from anthos.main import Anthos, AnthosConfig
