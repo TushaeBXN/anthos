@@ -1,4 +1,10 @@
+import os
+import sys
+
 import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "eval"))  # chain_probe.py lives here
 
 from chain_probe import ARROW, ASK, K0, MAX_HOPS, N_NODES, NODE0, make_batch
 
