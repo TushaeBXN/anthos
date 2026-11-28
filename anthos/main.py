@@ -113,6 +113,13 @@ class AnthosConfig:
     #   "remainder" classic ACT: a token that never halts gets its leftover (1 - sum p) on the final loop.
     #   "last"      no halting: the output is the last loop's state, every token runs every loop.
     act_mode:          str   = "standard"
+    # What act_aux_coef multiplies:
+    #   "count"   (default, what every checkpoint so far was trained with) mean loops run per token. It is built
+    #             from boolean counts, so it has NO gradient: the halting head never learns to stop earlier from it.
+    #   "ponder"  Graves' ponder cost N + R: the loop count plus the remainder (1 - sum of p before the halting step,
+    #             or 1 - sum p for a token that never halts). R carries the gradient, raising earlier halting
+    #             probabilities so tokens stop sooner. Same value as "count" plus at most 1.
+    act_penalty:       str   = "count"
 
     # FFN of the looped block: "moe" (default) or "dense" (a single SwiGLU FFN, for the MoE-vs-dense control).
     # dense_ffn_dim 0 = parameter-matched to the MoE it replaces (routed + shared experts); set it to
@@ -1264,6 +1271,8 @@ class AnthosRecurrentBlock(nn.Module):
             raise ValueError(f"ffn_type must be 'moe' or 'dense', got {cfg.ffn_type!r}")
         if cfg.act_mode not in ("standard", "remainder", "last"):
             raise ValueError(f"act_mode must be 'standard', 'remainder' or 'last', got {cfg.act_mode!r}")
+        if cfg.act_penalty not in ("count", "ponder"):
+            raise ValueError(f"act_penalty must be 'count' or 'ponder', got {cfg.act_penalty!r}")
         dense_dim = 0
         if cfg.ffn_type == "dense":
             dense_dim = cfg.dense_ffn_dim or (cfg.n_experts * cfg.expert_dim
@@ -1342,6 +1351,7 @@ class AnthosRecurrentBlock(nn.Module):
         cumulative_p = torch.zeros(B, T,    device=h.device)
         h_out        = torch.zeros_like(h)
         loops_used   = torch.zeros(B, T,    device=h.device)
+        ponder_rem   = torch.zeros(B, T,    device=h.device)      # differentiable remainder R (act_penalty="ponder")
         halt_probs   = torch.zeros(B, T, n_loops, device=h.device)  # (B, T, max_loop_iters)
 
         e_normed      = self.e_norm(e)
@@ -1462,9 +1472,9 @@ class AnthosRecurrentBlock(nn.Module):
             p             = self.act(h)
             still_running = ~halted
             remainder     = (1.0 - cumulative_p).clamp(min=0.0)
-            weight        = torch.where(
-                cumulative_p + p >= self.cfg.act_threshold, remainder, p,
-            ) * still_running.float()
+            crossing      = cumulative_p + p >= self.cfg.act_threshold
+            weight        = torch.where(crossing, remainder, p) * still_running.float()
+            ponder_rem    = ponder_rem + (crossing & still_running).float() * remainder
 
             halt_probs[:, :, t] = p * still_running.float()  # zero out already-halted positions
 
@@ -1485,7 +1495,12 @@ class AnthosRecurrentBlock(nn.Module):
             # tokens that never reached the threshold put the rest of their weight on the final state
             h_out = h_out + ((~halted).float() * (1.0 - cumulative_p).clamp(min=0.0)).unsqueeze(-1) * h
 
-        act_aux = loops_used.mean()  # differentiable ACT penalty
+        if self.cfg.act_penalty == "ponder" and self.cfg.act_mode != "last":
+            # Graves' ponder cost N + R. Tokens that never halted take their leftover as R.
+            ponder_rem = ponder_rem + (~halted).float() * (1.0 - cumulative_p).clamp(min=0.0)
+            act_aux    = (loops_used + ponder_rem).mean()
+        else:
+            act_aux = loops_used.mean()  # legacy count: no gradient (see act_penalty)
 
         if fast_decode or not self.block.use_moe:
             # No thought rows went through the block (or the FFN is dense), so there is no routing to compare against.
