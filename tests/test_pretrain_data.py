@@ -11,6 +11,7 @@ import pytest
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
+SCRIPT = ROOT / "scripts" / "data" / "make_pretrain_data.py"
 TOK = ROOT / "data" / "anthos_tokenizer" / "tokenizer.json"
 pytestmark = pytest.mark.skipif(not TOK.exists(), reason="needs data/anthos_tokenizer")
 
@@ -19,7 +20,7 @@ def _build(tmp_path, n_docs=400):
     src = tmp_path / "docs.jsonl"
     src.write_text("\n".join(json.dumps({"text": f"Document {i}: " + "the quick brown fox jumps. " * 20}) for i in range(n_docs)))
     out = tmp_path / "pt"
-    subprocess.run([sys.executable, str(ROOT / "make_pretrain_data.py"), "--local-jsonl", str(src), "--tokenizer", str(TOK),
+    subprocess.run([sys.executable, str(SCRIPT), "--local-jsonl", str(src), "--tokenizer", str(TOK),
                     "--tokens", "30000", "--val-tokens", "3000", "--shard-tokens", "10000", "--out", str(out)],
                    check=True, cwd=ROOT, capture_output=True)
     return out
@@ -56,7 +57,7 @@ def test_loader_windows(tmp_path):
 
 def test_refuses_to_overwrite(tmp_path):
     out = _build(tmp_path)
-    r = subprocess.run([sys.executable, str(ROOT / "make_pretrain_data.py"), "--local-jsonl", str(tmp_path / "docs.jsonl"),
+    r = subprocess.run([sys.executable, str(SCRIPT), "--local-jsonl", str(tmp_path / "docs.jsonl"),
                         "--tokenizer", str(TOK), "--out", str(out)], cwd=ROOT, capture_output=True)
     assert r.returncode != 0
 
@@ -66,7 +67,7 @@ def test_uint32_shards_roundtrip(tmp_path):
     src = tmp_path / "docs.jsonl"
     src.write_text("\n".join(json.dumps({"text": "hello world " * 50}) for _ in range(200)))
     out = tmp_path / "pt32"
-    subprocess.run([sys.executable, str(ROOT / "make_pretrain_data.py"), "--local-jsonl", str(src), "--tokenizer", str(TOK),
+    subprocess.run([sys.executable, str(SCRIPT), "--local-jsonl", str(src), "--tokenizer", str(TOK),
                     "--dtype", "uint32", "--tokens", "5000", "--val-tokens", "500", "--shard-tokens", "2500", "--out", str(out)],
                    check=True, cwd=ROOT, capture_output=True)
     meta = json.loads((out / "meta.json").read_text())

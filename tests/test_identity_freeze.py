@@ -310,5 +310,11 @@ def main():
         print("\nAll run tests passed.")
 
 
+# Checkpoint CLI checks (run this file directly with --help): they need real checkpoint paths,
+# so pytest must not collect them as tests.
+test_value_stability.__test__ = False
+test_phase3_continuity.__test__ = False
+
+
 if __name__ == "__main__":
     main()
