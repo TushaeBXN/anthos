@@ -22,7 +22,7 @@ Usage:
         --factor 0.65
 
 Requires:  pip install transformers torch accelerate
-Time:      ~20-40 min on a 4090 for a 9B model
+Time:      ~20-40 min on a 4090 for a 7B model
 """
 
 from __future__ import annotations
