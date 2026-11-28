@@ -9,7 +9,7 @@ harness with different formatting, block tags, or vocabulary.
 Rule: every SFT example, DPO pair, and RSI trace must use ONLY the constants
 defined here. Never hardcode format strings in generator scripts.
 
-Deployment target: Qwen2.5-9B (merged) → Ollama (GGUF Q4_K_M).
+Deployment target: Qwen2.5-7B (merged) → Ollama (GGUF Q4_K_M).
 Harness: local Ollama runtime with the tool schemas defined in TOOLS below.
 """
 

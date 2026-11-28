@@ -1,5 +1,5 @@
 paths:
-  base_model: "Qwen/Qwen2.5-9B-Instruct"
+  base_model: "Qwen/Qwen2.5-7B-Instruct"
   coder_model: "Qwen/Qwen2.5-Coder-7B-Instruct"
   merged: "outputs/anthos-merged"
   sft: "outputs/anthos-sft"

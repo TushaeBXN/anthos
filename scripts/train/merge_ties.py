@@ -2,7 +2,7 @@
 """
 merge_ties.py — TIES merge for Anthos.
 
-Merges Qwen2.5-9B-Instruct with Qwen2.5-Coder-7B-Instruct using mergekit's
+Merges Qwen2.5-7B-Instruct with Qwen2.5-Coder-7B-Instruct using mergekit's
 TIES implementation.
 
 Evidence: TIES density=0.55, weights=(0.65, 0.35), normalize=True preserves
@@ -11,7 +11,7 @@ SLERP is contraindicated for this donor pair (fails at t∈[0.15, 0.25]).
 
 Usage:
     python3 scripts/train/merge_ties.py \
-        --base Qwen/Qwen2.5-9B-Instruct \
+        --base Qwen/Qwen2.5-7B-Instruct \
         --coder Qwen/Qwen2.5-Coder-7B-Instruct \
         --out outputs/anthos-merged
 
@@ -91,7 +91,7 @@ def run_merge(config: dict, out_path: Path, cuda: bool = True) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TIES merge for Anthos")
-    parser.add_argument("--base", default="Qwen/Qwen2.5-9B-Instruct")
+    parser.add_argument("--base", default="Qwen/Qwen2.5-7B-Instruct")
     parser.add_argument("--coder", default="Qwen/Qwen2.5-Coder-7B-Instruct")
     parser.add_argument("--out", default="outputs/anthos-merged", type=Path)
     parser.add_argument("--base-weight", type=float, default=0.65)
