@@ -269,5 +269,11 @@ def main():
         test_identity_regression(args.checkpoint, args.tokenizer, args.device)
 
 
+# Checkpoint CLI checks (run this file directly with --help): they need real checkpoint paths,
+# so pytest must not collect them as tests.
+test_momentum.__test__ = False
+test_identity_regression.__test__ = False
+
+
 if __name__ == "__main__":
     main()

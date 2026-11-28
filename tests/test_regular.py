@@ -13,7 +13,7 @@ def test_parameter_count_matches_the_formula_for_every_preset():
     for cfg in PRESETS.values():
         if cfg.dim <= 128:
             assert Regular(cfg).num_params() == Regular.expected_params(cfg)
-    assert Regular.expected_params(PRESETS["138m"]) == 138_431_232
+    assert Regular.expected_params(PRESETS["138m"]) == 152_587_008   # name kept; ffn_dim 1536 -> 2048 in fde4b3b
 
 
 def test_output_shape_and_tied_embedding():

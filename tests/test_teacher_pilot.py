@@ -1,8 +1,12 @@
 """Teacher-pilot helpers: passage sampling from the token shards and the quality checks."""
+import glob
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "tools"))  # teacher_pilot.py lives here
 
 import teacher_pilot as T
 
@@ -22,6 +26,10 @@ def test_judge_flags():
     assert "repetitive" in T.judge(src, ("the same words again and again " * 60))["flags"]
 
 
+_SHARDS = os.path.join(os.path.dirname(__file__), "..", "data", "pretrain_cl100k")
+
+
+@pytest.mark.skipif(not glob.glob(os.path.join(_SHARDS, "train_*.bin")), reason="needs data/pretrain_cl100k shards")
 def test_sampling_returns_whole_documents():
-    out = T.sample_passages("data/pretrain_cl100k", 3, seed=1)
+    out = T.sample_passages(_SHARDS, 3, seed=1)
     assert len(out) == 3 and all(len(p.split()) > 100 for p in out)
