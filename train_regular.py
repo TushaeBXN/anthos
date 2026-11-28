@@ -11,6 +11,10 @@
 
 Checkpoints go to checkpoints/<run>/step_NNNNNN.pt and carry {"model", "opt", "step", "cfg"}; a rerun with the same
 --run-name resumes from the latest one.
+
+Signing: if a key exists (python checkpoint_signing.py keygen), every checkpoint is signed as it is saved
+(step_NNNNNN.pt.sig.json) and verified before resuming or warm-starting; a tampered file is refused. Without a key,
+or for checkpoints saved before signing, training warns and carries on. --require-signed refuses those instead.
 """
 import argparse
 import dataclasses
@@ -24,6 +28,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from checkpoint_signing import checked_torch_load, manifest_path, sign_checkpoint, try_load_key
 from regular import PRESETS, Regular
 
 
@@ -83,6 +88,8 @@ def main():
                          "e.g. original run was --steps 10000, extension: --steps 30000 --schedule-steps 30000")
     ap.add_argument("--init-from", default=None,
                     help="Path to a checkpoint to warm-start from (loads weights only, resets step and optimizer)")
+    ap.add_argument("--require-signed", action="store_true",
+                    help="refuse to resume or warm-start from a checkpoint that is unsigned or cannot be verified")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="auto")
     a = ap.parse_args()
@@ -90,6 +97,9 @@ def main():
     device = torch.device(("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
                           if a.device == "auto" else a.device)
     torch.manual_seed(a.seed)
+    sign_key = try_load_key()
+    print("checkpoint signing: " + ("on" if sign_key else "OFF (no key; run python checkpoint_signing.py keygen)"),
+          flush=True)
     cfg = PRESETS[a.preset]
     if a.vocab_size:
         cfg = dataclasses.replace(cfg, vocab_size=a.vocab_size)
@@ -103,13 +113,13 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
     step = 0
     if a.init_from and not latest(run_dir):
-        state = torch.load(a.init_from, map_location=device, weights_only=False)
+        state = checked_torch_load(a.init_from, sign_key, a.require_signed, map_location=device, weights_only=False)
         model.load_state_dict(state["model"])
         print(f"warm-started weights from {a.init_from} (step/opt reset to 0)", flush=True)
     else:
         ck = latest(run_dir)
         if ck:
-            state = torch.load(ck, map_location=device, weights_only=False)
+            state = checked_torch_load(ck, sign_key, a.require_signed, map_location=device, weights_only=False)
             model.load_state_dict(state["model"]); opt.load_state_dict(state["opt"]); step = state["step"]
             print(f"resumed from {ck} at step {step}", flush=True)
     print(f"params {model.num_params():,} (formula {Regular.expected_params(cfg):,}) on {device}; "
@@ -157,8 +167,16 @@ def main():
                 torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
                             "cfg": dataclasses.asdict(cfg)}, tmp_path)
                 tmp_path.replace(ck_path)
+                signed = False
+                if sign_key:
+                    try:                     # a signing problem must never stop training
+                        sign_checkpoint(ck_path, sign_key)
+                        signed = True
+                    except OSError as e:
+                        print(f"SIGNING FAILED for {ck_path.name} (non-fatal): {e}", flush=True)
                 for old in sorted(run_dir.glob("step_*.pt"))[:-1]:
                     old.unlink()
+                    manifest_path(old).unlink(missing_ok=True)
                 # Upload to HuggingFace if HF_TOKEN is set
                 hf_token = os.environ.get("HF_TOKEN")
                 hf_repo = os.environ.get("HF_CHECKPOINT_REPO")
@@ -171,6 +189,13 @@ def main():
                             repo_id=hf_repo,
                             repo_type="model",
                         )
+                        if signed:
+                            HfApi(token=hf_token).upload_file(
+                                path_or_fileobj=str(manifest_path(ck_path)),
+                                path_in_repo=manifest_path(ck_path).name,
+                                repo_id=hf_repo,
+                                repo_type="model",
+                            )
                         print(f"HF upload: {ck_path.name} → {hf_repo}", flush=True)
                     except Exception as e:
                         print(f"HF upload failed (non-fatal): {e}", flush=True)
