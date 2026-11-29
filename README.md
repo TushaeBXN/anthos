@@ -14,7 +14,7 @@
 
 ---
 
-## Where the project stands (2026-11-28)
+## Where the project stands (2026-11-29)
 
 The project runs on two tracks: a model trained from scratch, and a post-training pipeline built on Qwen.
 
@@ -44,8 +44,8 @@ The project runs on two tracks: a model trained from scratch, and a post-trainin
   |---|---|---|
   | merge | [`merge_ties.py`](scripts/train/merge_ties.py) | TIES merge of Qwen2.5-7B-Instruct (0.65) and Qwen2.5-Coder-7B-Instruct (0.35), both diffed against their common base, Qwen2.5-7B |
   | sft | [`ingest_swe_trajectories.py`](scripts/data/ingest_swe_trajectories.py), [`sft_unsloth.py`](scripts/train/sft_unsloth.py) | Fine-tunes on reasoning traces plus SWE-ZERO/HERO coding trajectories, in the tool format of [`scripts/harness.py`](scripts/harness.py) |
-  | abliterate | [`abliterate.py`](scripts/train/abliterate.py) | Removes the refusal direction (scale 0.65, top 10 layers) |
-  | dpo | [`dpo_unsloth.py`](scripts/train/dpo_unsloth.py) | Preference repair pass (beta 0.5) |
+  | abliterate | [`abliterate.py`](scripts/train/abliterate.py) | Removes the refusal direction (scale 0.65, top 10 layers read from `pipeline.yaml`) |
+  | dpo | [`dpo_unsloth.py`](scripts/train/dpo_unsloth.py) | Preference repair pass (beta 0.5 from `pipeline.yaml`; local DPO pairs from `generate_dpo_data.py`) |
   | rsi | [`rsi_loop.py`](scripts/train/rsi_loop.py) | Up to 8 rounds of: find capability gaps, generate targeted data, DPO, then a frozen-judge gate that keeps the round only if gaps improve and a calibration canary does not regress |
   | gguf | llama.cpp | Quantised Q4_K_M export for Ollama |
 
