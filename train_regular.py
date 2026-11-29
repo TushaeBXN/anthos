@@ -32,8 +32,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from checkpoint_signing import checked_torch_load, manifest_path, sign_checkpoint, try_load_key
+from checkpoint_signing import checked_torch_load, try_load_key
 from regular import PRESETS, Regular
+from regular.training import latest, save_checkpoint
 
 
 def lr_at(step: int, a) -> float:
@@ -76,11 +77,6 @@ def check_data_tokenizer(a, cfg) -> None:
     if vocab is None or vocab > cfg.vocab_size:
         raise SystemExit(f"{where} has {vocab} token ids, more than the model's vocab_size {cfg.vocab_size}; "
                          f"use --vocab-size {100352} or larger")
-
-
-def latest(run_dir: Path):
-    ck = sorted(run_dir.glob("step_*.pt"))
-    return ck[-1] if ck else None
 
 
 def main():
@@ -192,48 +188,8 @@ def main():
                    "tok_s": int(toks / (time.time() - t0))}
             print(json.dumps(rec), flush=True); log.write(json.dumps(rec) + "\n"); log.flush()
         if step % a.save_every == 0 or step == a.steps:
-            ck_path = run_dir / f"step_{step:06d}.pt"
-            # Write to a temp name first so a failed save (disk full) never leaves a truncated step_*.pt behind.
-            tmp_path = ck_path.with_suffix(".tmp")
-            try:
-                torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
-                            "cfg": dataclasses.asdict(cfg)}, tmp_path)
-                tmp_path.replace(ck_path)
-                signed = False
-                if sign_key:
-                    try:                     # a signing problem must never stop training
-                        sign_checkpoint(ck_path, sign_key)
-                        signed = True
-                    except OSError as e:
-                        print(f"SIGNING FAILED for {ck_path.name} (non-fatal): {e}", flush=True)
-                for old in sorted(run_dir.glob("step_*.pt"))[:-1]:
-                    old.unlink()
-                    manifest_path(old).unlink(missing_ok=True)
-                # Upload to HuggingFace if HF_TOKEN is set
-                hf_token = os.environ.get("HF_TOKEN")
-                hf_repo = os.environ.get("HF_CHECKPOINT_REPO")
-                if hf_token and hf_repo:
-                    try:
-                        from huggingface_hub import HfApi
-                        HfApi(token=hf_token).upload_file(
-                            path_or_fileobj=str(ck_path),
-                            path_in_repo=ck_path.name,
-                            repo_id=hf_repo,
-                            repo_type="model",
-                        )
-                        if signed:
-                            HfApi(token=hf_token).upload_file(
-                                path_or_fileobj=str(manifest_path(ck_path)),
-                                path_in_repo=manifest_path(ck_path).name,
-                                repo_id=hf_repo,
-                                repo_type="model",
-                            )
-                        print(f"HF upload: {ck_path.name} → {hf_repo}", flush=True)
-                    except Exception as e:
-                        print(f"HF upload failed (non-fatal): {e}", flush=True)
-            except (OSError, RuntimeError) as e:
-                tmp_path.unlink(missing_ok=True)
-                print(f"SAVE FAILED at step {step}: {e} (training continues, previous checkpoint kept)", flush=True)
+            save_checkpoint(run_dir, step, {"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
+                                            "cfg": dataclasses.asdict(cfg)}, sign_key)
         if step % a.eval_every == 0 or step == a.steps:
             if a.streaming and val_loader is not None:
                 if val_batches is None:

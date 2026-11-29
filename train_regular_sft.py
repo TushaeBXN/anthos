@@ -14,8 +14,10 @@
         --datasets openhermes \\
         --steps 5000 --lr 2e-5
 
-Checkpoints go to checkpoints/<run>/step_NNNNNN.pt.
-Loss is computed ONLY on response tokens — instruction tokens are masked out.
+Checkpoints go to checkpoints/<run>/step_NNNNNN.pt, saved like pretraining (atomic, signed if a key exists, older ones
+pruned). The --init-from checkpoint and any resumed checkpoint are verified before loading; --require-signed refuses
+unsigned ones. Loss is computed ONLY on response tokens — instruction tokens are masked out. Examples longer than
+--seq-len are skipped and counted; if none fit, the run stops instead of hanging.
 
 Prompt format (Anthos):
     ### Instruction:
@@ -38,11 +40,9 @@ import torch
 import torch.nn.functional as F
 from datasets import load_dataset
 
-from regular import PRESETS, Regular, RegularConfig
-
-PROMPT_PREFIX = "### Instruction:\n"
-PROMPT_SUFFIX = "\n\n### Response:\n"
-EOS_ID = 100257  # <|endoftext|> in cl100k_base
+from checkpoint_signing import checked_torch_load, try_load_key
+from regular import Regular, RegularConfig
+from regular.training import EOS_ID, format_prompt, latest, save_checkpoint
 
 
 def format_alpaca(ex: dict) -> tuple[str, str] | None:
@@ -235,8 +235,7 @@ def load_examples(dataset_names: list[str], distill_data: str | None = None,
 
 def tokenize(tok: tiktoken.Encoding, instruction: str, response: str, seq_len: int
              ) -> tuple[torch.Tensor, torch.Tensor] | None:
-    prompt = PROMPT_PREFIX + instruction + PROMPT_SUFFIX
-    prompt_ids = tok.encode_ordinary(prompt)
+    prompt_ids = tok.encode_ordinary(format_prompt(instruction))
     response_ids = tok.encode_ordinary(response) + [EOS_ID]
 
     all_ids = prompt_ids + response_ids
@@ -260,6 +259,12 @@ def tokenize(tok: tiktoken.Encoding, instruction: str, response: str, seq_len: i
     return x, y
 
 
+def count_fitting(tok: tiktoken.Encoding, examples: list, seq_len: int, sample: int = 2000, seed: int = 0) -> tuple[int, int]:
+    """(fit, checked) on a random sample: how many examples fit in seq_len. Reported before training starts."""
+    idx = random.Random(seed).sample(range(len(examples)), min(sample, len(examples)))
+    return sum(tokenize(tok, *examples[i], seq_len) is not None for i in idx), len(idx)
+
+
 def batches(tok: tiktoken.Encoding, examples: list, seq_len: int, batch_size: int,
             seed: int = 0) -> Iterator[tuple[torch.Tensor, torch.Tensor]]:
     rng = random.Random(seed)
@@ -267,15 +272,20 @@ def batches(tok: tiktoken.Encoding, examples: list, seq_len: int, batch_size: in
         order = list(range(len(examples)))
         rng.shuffle(order)
         xs, ys = [], []
+        used = 0
         for i in order:
             inst, resp = examples[i]
             result = tokenize(tok, inst, resp, seq_len)
             if result is None:
                 continue
+            used += 1
             xs.append(result[0]); ys.append(result[1])
             if len(xs) == batch_size:
                 yield torch.stack(xs), torch.stack(ys)
                 xs, ys = [], []
+        if used < batch_size:       # a whole pass could not fill one batch: looping again would hang forever
+            raise SystemExit(f"only {used} of {len(examples)} examples fit in --seq-len {seq_len}; "
+                             "raise --seq-len, lower --batch-size, or use shorter data")
 
 
 def lr_at(step: int, a) -> float:
@@ -283,11 +293,6 @@ def lr_at(step: int, a) -> float:
         return a.lr * (step + 1) / a.warmup
     t = (step - a.warmup) / max(1, a.steps - a.warmup)
     return a.lr * (a.min_lr_frac + (1 - a.min_lr_frac) * 0.5 * (1 + math.cos(math.pi * min(1.0, t))))
-
-
-def latest(run_dir: Path):
-    ck = sorted(run_dir.glob("step_*.pt"))
-    return ck[-1] if ck else None
 
 
 def main():
@@ -314,6 +319,8 @@ def main():
     ap.add_argument("--clip", type=float, default=1.0)
     ap.add_argument("--save-every", type=int, default=500)
     ap.add_argument("--log-every", type=int, default=10)
+    ap.add_argument("--require-signed", action="store_true",
+                    help="refuse to start from or resume a checkpoint that is unsigned or cannot be verified")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="auto")
     a = ap.parse_args()
@@ -327,10 +334,13 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
 
     # Resume from SFT checkpoint if one exists, otherwise load pretrained
+    sign_key = try_load_key()
     ck = latest(run_dir)
     src = ck or a.init_from
-    state = torch.load(src, map_location=device, weights_only=False)
+    state = checked_torch_load(src, sign_key, a.require_signed, map_location=device, weights_only=False)
     cfg = RegularConfig(**state["cfg"])
+    if a.seq_len > cfg.max_seq_len:
+        raise SystemExit(f"--seq-len {a.seq_len} is longer than the checkpoint's max_seq_len {cfg.max_seq_len}")
     model = Regular(cfg).to(device)
     model.load_state_dict(state["model"])
 
@@ -350,7 +360,10 @@ def main():
 
     tok = tiktoken.get_encoding("cl100k_base")
     examples = load_examples(a.datasets, distill_data=a.distill_data, local_data=a.local_data)
-    loader = batches(tok, examples, a.seq_len, a.batch_size, seed=a.seed)
+    fit, checked = count_fitting(tok, examples, a.seq_len, seed=a.seed)
+    print(f"{fit}/{checked} sampled examples fit in --seq-len {a.seq_len} "
+          f"({100 * fit / max(checked, 1):.1f}%; the rest are skipped)", flush=True)
+    loader = batches(tok, examples, a.seq_len, a.batch_size, seed=a.seed + step)   # fresh order after a resume
     use_amp = device.type == "cuda"
     log = open(run_dir / "train.log", "a")
     t0, resp_toks = time.time(), 0
@@ -364,8 +377,8 @@ def main():
             x, y = x.to(device), y.to(device)
             with torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_amp):
                 logits = model(x)
-            loss = F.cross_entropy(logits.float().flatten(0, 1), y.flatten(),
-                                   ignore_index=-100) / a.grad_accum
+            # Same as pretraining: no float32 copy of the (B, T, 100K) logits (about 3 GB at 16 x 512).
+            loss = F.cross_entropy(logits.flatten(0, 1), y.flatten(), ignore_index=-100) / a.grad_accum
             loss.backward()
             total += loss.item()
             resp_toks += (y != -100).sum().item()
@@ -380,9 +393,9 @@ def main():
                    "resp_tok_s": int(resp_toks / (time.time() - t0))}
             print(json.dumps(rec), flush=True); log.write(json.dumps(rec) + "\n"); log.flush()
         if step % a.save_every == 0 or step == a.steps:
-            torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
-                        "step": step, "cfg": dataclasses.asdict(cfg)},
-                       run_dir / f"step_{step:06d}.pt")
+            save_checkpoint(run_dir, step, {"model": model.state_dict(), "opt": opt.state_dict(),
+                                            "step": step, "cfg": dataclasses.asdict(cfg)},
+                            sign_key, hf_subdir=a.run_name)
     print("RUN_EXIT complete", flush=True); log.write("RUN_EXIT complete\n"); log.close()
 
 
