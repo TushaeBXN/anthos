@@ -9,8 +9,7 @@ Every stage consumes the REAL output of the stage before it:
                     -> train_regular_dpo.py  -> DPO checkpoint
                     -> generate_regular.py   -> instruction-format text
 
-Each stage runs through its own command-line entry point (DPO in-process, because it can only read
-Hugging Face datasets). The checks are about the joins: files exist and load, the model config survives
+Each stage runs through its own command-line entry point. The checks are about the joins: files exist and load, the model config survives
 every hop unchanged, every stage uses the same tokenizer, losses are finite, signing holds.
 """
 
@@ -81,19 +80,13 @@ def pipeline(tmp_path_factory):
                           "--warmup", "1", "--device", "cpu", cwd=work, env=env)
     out["sft_ckpt"] = work / "checkpoints/sft/step_000002.pt"
 
-    # ── Stage 4: SFT checkpoint -> DPO checkpoint (in-process: DPO reads only HF datasets) ─────
-    import train_regular_dpo as D
-    pairs = [(f"Name a word about {w}.", f"A good word is {w}.", "I cannot help with that.") for w in WORDS]
-    mp = pytest.MonkeyPatch()
-    mp.chdir(work)
-    mp.setattr(D, "load_examples", lambda names: list(pairs))
-    mp.setattr(sys, "argv", ["train_regular_dpo.py", "--init-from", str(out["sft_ckpt"]), "--run-name", "dpo",
-                             "--steps", "2", "--batch-size", "2", "--grad-accum", "1", "--seq-len", str(SEQ),
-                             "--save-every", "2", "--log-every", "1", "--warmup", "1", "--device", "cpu"])
-    try:
-        D.main()
-    finally:
-        mp.undo()
+    # ── Stage 4: SFT checkpoint -> DPO checkpoint ────────────────────────────
+    pairs = [{"prompt": f"Name a word about {w}.", "chosen": f"A good word is {w}.", "rejected": "I cannot help with that."}
+             for w in WORDS]
+    (work / "dpo.jsonl").write_text("\n".join(json.dumps(p) for p in pairs))
+    _run("train_regular_dpo.py", "--init-from", str(out["sft_ckpt"]), "--run-name", "dpo", "--datasets", "local",
+         "--local-data", "dpo.jsonl", "--steps", "2", "--batch-size", "2", "--grad-accum", "1", "--seq-len", str(SEQ),
+         "--save-every", "2", "--log-every", "1", "--warmup", "1", "--device", "cpu", cwd=work, env=env)
     out["dpo_ckpt"] = work / "checkpoints/dpo/step_000002.pt"
     out["dpo_log"] = (work / "checkpoints/dpo/train.log").read_text()
     return out
@@ -152,3 +145,9 @@ def test_generation_reads_the_final_checkpoint_in_the_training_format(pipeline):
     out = G.generate(model, prompt, max_new=8, temperature=1.0, top_k=50, device=torch.device("cpu"))
     assert out[:len(prompt)] == prompt and len(out) > len(prompt)
     assert all(0 <= t < VOCAB for t in out)
+
+
+def test_every_stage_signs_its_checkpoint(pipeline):
+    key = S.load_key(pipeline["work"] / "signing.key")
+    for k in ("pre_ckpt", "sft_ckpt", "dpo_ckpt"):
+        assert S.verify_checkpoint(pipeline[k], key) == (True, "valid"), k
