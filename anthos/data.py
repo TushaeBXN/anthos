@@ -13,8 +13,14 @@ Packing strategy:
 
 from __future__ import annotations
 from typing import Iterator
+import zlib
 import torch
 from torch.utils.data import IterableDataset, DataLoader
+
+
+def is_heldout_doc(text: str, frac: float) -> bool:
+    """Stable across runs, machines and stream order (unlike Python's hash())."""
+    return zlib.crc32(text.encode("utf-8")) % 1_000_000 < frac * 1_000_000
 
 
 class PackedTextDataset(IterableDataset):
@@ -34,8 +40,16 @@ class PackedTextDataset(IterableDataset):
         text_field:    str = "text",
         subset:        str | None = None,
         shuffle_seed:  int | None = None,
+        heldout_frac:  float = 0.0,
+        heldout:       bool = False,
     ):
         super().__init__()
+        if not 0.0 <= heldout_frac < 1.0:
+            raise ValueError("heldout_frac must be in [0, 1)")
+        if heldout and heldout_frac == 0.0:
+            raise ValueError("heldout=True needs heldout_frac > 0")
+        self.heldout_frac = heldout_frac
+        self.heldout      = heldout
         self.dataset_name = dataset_name
         self.split        = split
         self.seq_len      = seq_len
@@ -65,6 +79,10 @@ class PackedTextDataset(IterableDataset):
 
         for example in ds:
             text   = example.get(self.text_field, "")
+            # Held-out split for datasets with only "train" (FineWeb-Edu): a fixed fraction of documents,
+            # chosen by a stable hash of their text, is never trained on and is the only thing heldout=True yields.
+            if self.heldout_frac and is_heldout_doc(text, self.heldout_frac) != self.heldout:
+                continue
             tokens = self.tok.encode_ordinary(text)   # never emits special ids
             buffer.extend(tokens)
             buffer.append(self.eos)   # document boundary
@@ -636,6 +654,8 @@ def get_dataloader(
     num_workers:  int = 0,
     subset:       str | None = None,
     shuffle_seed: int | None = None,
+    heldout_frac: float = 0.0,
+    heldout:      bool = False,
 ) -> DataLoader:
     """
     Returns a DataLoader that yields (B, seq_len+1) tensors.
@@ -643,9 +663,14 @@ def get_dataloader(
 
     If dataset_name is a path to a local .txt file, uses LocalPackedTextDataset.
     Otherwise streams from HuggingFace.
+
+    heldout_frac > 0 holds that fraction of documents out (by a stable hash of their text): the default
+    stream skips them and heldout=True yields only them. Use it for datasets that ship only a train split.
     """
     import os
     if os.path.isfile(dataset_name):
+        if heldout_frac:
+            raise ValueError("heldout_frac is only supported for streamed Hugging Face datasets")
         ds = LocalPackedTextDataset(path=dataset_name, seq_len=seq_len)
     else:
         ds = PackedTextDataset(
@@ -654,6 +679,8 @@ def get_dataloader(
             seq_len      = seq_len,
             subset       = subset,
             shuffle_seed = shuffle_seed,
+            heldout_frac = heldout_frac,
+            heldout      = heldout,
         )
     return DataLoader(
         ds,
