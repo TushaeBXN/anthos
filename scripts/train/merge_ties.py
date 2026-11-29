@@ -5,12 +5,21 @@ merge_ties.py — TIES merge for Anthos.
 Merges Qwen2.5-7B-Instruct with Qwen2.5-Coder-7B-Instruct using mergekit's
 TIES implementation.
 
+How TIES uses the models: each donor contributes its DIFFERENCE from the
+reference model (--ref), trimmed to the top `density` fraction and sign-voted.
+So the reference must be the common ancestor, Qwen/Qwen2.5-7B (the plain base),
+with Instruct and Coder both listed as donors. Using Instruct as the reference
+gives it a zero difference, so its weight does nothing, and Coder's difference
+from Instruct is a dense continued-pretraining gap rather than a fine-tune.
+The tokenizer (and chat template) is taken from the Instruct donor.
+
 Evidence: TIES density=0.55, weights=(0.65, 0.35), normalize=True preserves
 identity and coding quality on Qwen2.5 Instruct×Coder.
 SLERP is contraindicated for this donor pair (fails at t∈[0.15, 0.25]).
 
 Usage:
     python3 scripts/train/merge_ties.py \
+        --ref  Qwen/Qwen2.5-7B \
         --base Qwen/Qwen2.5-7B-Instruct \
         --coder Qwen/Qwen2.5-Coder-7B-Instruct \
         --out outputs/anthos-merged
@@ -40,7 +49,14 @@ def build_ties_config(
     coder_weight: float,
     density: float,
     dtype: str,
+    ref_model: str = "Qwen/Qwen2.5-7B",
 ) -> dict:
+    """base_model and coder_model are the two donors; ref_model is the TIES reference they are diffed against."""
+    if ref_model in (base_model, coder_model):
+        raise ValueError(
+            f"ref_model {ref_model!r} is also a donor: its difference from itself is zero, so its weight "
+            "would do nothing. Use the donors' common base (Qwen/Qwen2.5-7B) as --ref."
+        )
     if not (0.0 < base_weight < 1.0 and 0.0 < coder_weight < 1.0):
         raise ValueError("weights must be strictly between 0 and 1")
     total = base_weight + coder_weight
@@ -55,7 +71,8 @@ def build_ties_config(
             {"model": coder_model, "parameters": {"weight": coder_weight}},
         ],
         "merge_method": "ties",
-        "base_model": base_model,
+        "base_model": ref_model,
+        "tokenizer_source": base_model,
         "parameters": {
             "density": density,
             "normalize": True,
@@ -91,7 +108,9 @@ def run_merge(config: dict, out_path: Path, cuda: bool = True) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="TIES merge for Anthos")
-    parser.add_argument("--base", default="Qwen/Qwen2.5-7B-Instruct")
+    parser.add_argument("--ref", default="Qwen/Qwen2.5-7B",
+                        help="TIES reference: the donors' common base, which they are diffed against")
+    parser.add_argument("--base", default="Qwen/Qwen2.5-7B-Instruct", help="general (instruct) donor")
     parser.add_argument("--coder", default="Qwen/Qwen2.5-Coder-7B-Instruct")
     parser.add_argument("--out", default="outputs/anthos-merged", type=Path)
     parser.add_argument("--base-weight", type=float, default=0.65)
@@ -120,6 +139,7 @@ def main() -> int:
         coder_weight=args.coder_weight,
         density=args.density,
         dtype=args.dtype,
+        ref_model=args.ref,
     )
     run_merge(config, args.out, cuda=not args.no_cuda)
     return 0
