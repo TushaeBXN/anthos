@@ -167,7 +167,6 @@ def main():
 
     # ── 2. Load data ─────────────────────────────────────────────────────────
     print("\nLoading training data...")
-    records = load_jsonl_files(a.data)
     print(f"Total records: {len(records):,}")
 
     # Apply chat template
