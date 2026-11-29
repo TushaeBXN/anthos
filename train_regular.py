@@ -6,8 +6,11 @@
     # From pre-tokenised binary shards (faster I/O on repeat runs)
     python train_regular.py --data data/pretrain_cl100k --steps 50000 --run-name regular-152m
 
-    # Smoke test
-    python train_regular.py --preset tiny --vocab-size 1024 --streaming --steps 200
+    # Smoke test (the vocabulary must hold every cl100k id: 100,277, padded to 100,352)
+    python train_regular.py --preset tiny --vocab-size 100352 --streaming --steps 200
+
+Held-out loss: binary shards use their val.bin. Streaming holds out --heldout-frac of the documents (chosen by a stable
+hash of their text, so they are never trained on) and evaluates on the same 32 batches of them every time.
 
 Checkpoints go to checkpoints/<run>/step_NNNNNN.pt and carry {"model", "opt", "step", "cfg"}; a rerun with the same
 --run-name resumes from the latest one.
@@ -18,6 +21,7 @@ or for checkpoints saved before signing, training warns and carries on. --requir
 """
 import argparse
 import dataclasses
+import itertools
 import json
 import math
 import os
@@ -53,6 +57,27 @@ def heldout_ce(model, data: str, seq_len: int, device, windows: int = 32) -> flo
     return float(np.mean(ce))
 
 
+CL100K_EOS, CL100K_VOCAB = 100257, 100277      # what SFT, DPO and generation assume
+
+
+def check_data_tokenizer(a, cfg) -> None:
+    """Refuse data whose token ids the rest of the pipeline would read differently (or that overflow the model)."""
+    if a.streaming:
+        eos, vocab, where = CL100K_EOS, CL100K_VOCAB, "streamed text (tokenised with cl100k_base)"
+    else:
+        meta_path = Path(a.data) / "meta.json"
+        if not meta_path.exists():
+            raise SystemExit(f"{meta_path} is missing: cannot tell which tokenizer made these shards")
+        meta = json.loads(meta_path.read_text())
+        eos, vocab, where = meta.get("eos"), meta.get("vocab_size"), f"{a.data} (tokenizer {meta.get('tokenizer')!r})"
+        if eos != CL100K_EOS:
+            raise SystemExit(f"{where} uses end-of-text id {eos}, but SFT, DPO and generation use cl100k ({CL100K_EOS}). "
+                             "Rebuild the shards with: python scripts/data/make_pretrain_data.py --tokenizer tiktoken:cl100k_base")
+    if vocab is None or vocab > cfg.vocab_size:
+        raise SystemExit(f"{where} has {vocab} token ids, more than the model's vocab_size {cfg.vocab_size}; "
+                         f"use --vocab-size {100352} or larger")
+
+
 def latest(run_dir: Path):
     ck = sorted(run_dir.glob("step_*.pt"))
     return ck[-1] if ck else None
@@ -69,6 +94,8 @@ def main():
                     help="HuggingFace dataset to stream (default: FineWeb-Edu)")
     ap.add_argument("--hf-subset", default=None,
                     help="Dataset subset/config (e.g. sample-10BT for FineWeb-Edu)")
+    ap.add_argument("--heldout-frac", type=float, default=0.01,
+                    help="streaming only: fraction of documents held out for evaluation and never trained on")
     ap.add_argument("--run-name", default="regular")
     ap.add_argument("--steps", type=int, default=30000)
     ap.add_argument("--batch-size", type=int, default=16)
@@ -104,6 +131,7 @@ def main():
     if a.vocab_size:
         cfg = dataclasses.replace(cfg, vocab_size=a.vocab_size)
     cfg = dataclasses.replace(cfg, max_seq_len=max(cfg.max_seq_len, a.seq_len)) if a.seq_len > cfg.max_seq_len else cfg
+    check_data_tokenizer(a, cfg)
     model = Regular(cfg).to(device)
     decay = [p for n, p in model.named_parameters() if p.ndim >= 2]
     nodecay = [p for n, p in model.named_parameters() if p.ndim < 2]
@@ -129,9 +157,13 @@ def main():
     if a.streaming:
         loader = iter(get_dataloader(a.hf_dataset, split="train", seq_len=a.seq_len,
                                      batch_size=a.batch_size, num_workers=0, subset=a.hf_subset,
-                                     shuffle_seed=a.seed + step))
-        val_loader = get_dataloader(a.hf_dataset, split="validation", seq_len=a.seq_len,
-                                    batch_size=a.batch_size, num_workers=0, subset=a.hf_subset)
+                                     shuffle_seed=a.seed + step, heldout_frac=a.heldout_frac))
+        # Held-out documents from the same train split (FineWeb-Edu has no validation split). Unshuffled, so every
+        # eval sees the same batches; collected once at the first eval and kept in memory.
+        val_loader = get_dataloader(a.hf_dataset, split="train", seq_len=a.seq_len, batch_size=a.batch_size,
+                                    num_workers=0, subset=a.hf_subset, heldout_frac=a.heldout_frac,
+                                    heldout=True) if a.heldout_frac > 0 else None
+        val_batches = None
     else:
         loader = iter(get_bin_dataloader(a.data, a.seq_len, a.batch_size, num_workers=1, seed=a.seed + step))
         val_loader = None
@@ -204,20 +236,17 @@ def main():
                 print(f"SAVE FAILED at step {step}: {e} (training continues, previous checkpoint kept)", flush=True)
         if step % a.eval_every == 0 or step == a.steps:
             if a.streaming and val_loader is not None:
+                if val_batches is None:
+                    val_batches = list(itertools.islice(val_loader, 32))
+                    print(f"EVAL held out {len(val_batches)} batches ({a.heldout_frac:.1%} of documents)", flush=True)
                 model.eval()
                 val_losses = []
-                try:
-                    with torch.no_grad():
-                        for val_batch in val_loader:
-                            val_batch = val_batch.to(device)
-                            with torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_amp):
-                                val_logits = model(val_batch[:, :-1])
-                            val_losses.append(F.cross_entropy(val_logits.flatten(0, 1), val_batch[:, 1:].flatten()).item())
-                            if len(val_losses) >= 32:
-                                break
-                except ValueError as e:
-                    print(f"EVAL skipped (no validation split: {e})", flush=True)
-                    val_loader = None
+                with torch.no_grad():
+                    for val_batch in val_batches:
+                        val_batch = val_batch.to(device)
+                        with torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_amp):
+                            val_logits = model(val_batch[:, :-1])
+                        val_losses.append(F.cross_entropy(val_logits.flatten(0, 1), val_batch[:, 1:].flatten()).item())
                 model.train()
                 if val_losses:
                     rec = {"step": step, "val_loss": round(float(np.mean(val_losses)), 4)}

@@ -8,10 +8,13 @@ with the tokenizer's <|endoftext|> and writes:
     <out>/train_00000.bin ... --shard-tokens tokens per shard
     <out>/meta.json           counts, source, tokenizer
 
+The default tokenizer is cl100k_base, which every later regular-model stage (SFT, DPO, generation) uses;
+train_regular.py refuses shards made with any other tokenizer.
+
 Usage:
-    python3 make_pretrain_data.py --tokens 1000000000 --out data/pretrain          # FineWeb-Edu sample-10BT
-    python3 make_pretrain_data.py --tokenizer tiktoken:cl100k_base --out data/pretrain_cl100k   # needs `pip install tiktoken`
-    python3 make_pretrain_data.py --local-jsonl some.jsonl --tokens 50000 --out /tmp/pt_test
+    python3 scripts/data/make_pretrain_data.py --out data/pretrain_cl100k                  # FineWeb-Edu sample-10BT
+    python3 scripts/data/make_pretrain_data.py --local-jsonl some.jsonl --tokens 50000 --out /tmp/pt_test
+    python3 scripts/data/make_pretrain_data.py --tokenizer data/anthos_tokenizer/tokenizer.json --out data/pt_anthos  # paused Anthos only
 """
 
 import argparse
@@ -74,8 +77,8 @@ def main():
     ap.add_argument("--subset", default="sample-10BT")
     ap.add_argument("--text-field", default="text")
     ap.add_argument("--local-jsonl", default=None, help="read documents from a local jsonl instead of Hugging Face")
-    ap.add_argument("--tokenizer", default="data/anthos_tokenizer/tokenizer.json",
-                    help="tokenizer.json path, or tiktoken:<encoding> such as tiktoken:cl100k_base")
+    ap.add_argument("--tokenizer", default="tiktoken:cl100k_base",
+                    help="tiktoken:<encoding> (default cl100k_base, what the regular model uses) or a tokenizer.json path")
     ap.add_argument("--dtype", choices=["auto", "uint16", "uint32"], default="auto")
     ap.add_argument("--tokens", type=int, default=1_000_000_000, help="train tokens to write")
     ap.add_argument("--val-tokens", type=int, default=2_000_000)
