@@ -56,6 +56,7 @@ def stage_merge(cfg: dict, skip_existing: bool) -> None:
     run(
         [
             sys.executable, str(SCRIPTS / "merge_ties.py"),
+            "--ref", p.get("merge_ref_model", "Qwen/Qwen2.5-7B"),
             "--base", p["base_model"],
             "--coder", p["coder_model"],
             "--out", str(out),
