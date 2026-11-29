@@ -1,6 +1,4 @@
 <div align="center">
-  <img src="assets/anthos-logo.jpg" alt="Anthos" width="480"/>
-
   <h1>Anthos</h1>
   <p><strong>A from-scratch language-model research project.</strong></p>
   <p><em>Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> · 2026</em></p>
@@ -10,20 +8,48 @@
   [![License](https://img.shields.io/badge/License-CC_BY--NC_4.0-green?style=for-the-badge)](LICENSE)
   [![Architecture](https://img.shields.io/badge/Architecture-Decoder--only_Transformer-5B9BD5?style=for-the-badge)](regular/model.py)
   [![Anthos](https://img.shields.io/badge/Anthos_(looped)-Paused-lightgrey?style=for-the-badge)](docs/architecture.md)
-  [![Tests](https://img.shields.io/badge/Tests-104_passing_%C2%B7_4_known_errors-yellow?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
+  [![Tests](https://img.shields.io/badge/Tests-132_passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
 
 </div>
 
 ---
 
-## Where the project stands (2026-10-31)
+## Where the project stands (2026-11-28)
 
-- **Active foundation: the regular model.** A plain decoder-only transformer in [`regular/`](regular/model.py), trained with
-  [`train_regular.py`](train_regular.py). The 138M preset has 138,431,232 parameters (checked against a formula in the tests).
-  No real training run of it has been done yet; it has only been smoke-tested at tiny size.
-- **Paused, kept intact: the Anthos architecture** (the Thought-Token Bifurcated Recurrent Transformer) in [`anthos/`](anthos/main.py)
-  and [`train.py`](train.py). Nothing was deleted. Its full documentation is further down this page.
-- **Tests:** 104 pass. 4 errors in `tests/test_identity_regression.py` come from a missing `ckpt_path` fixture and predate this work.
+The project runs on two tracks: a model trained from scratch, and a post-training pipeline built on Qwen.
+
+- **Track 1: the regular model, trained from scratch (active).** A plain decoder-only transformer in
+  [`regular/`](regular/model.py), trained with [`train_regular.py`](train_regular.py). Presets: `138m` (152,587,008
+  parameters with the 100K vocabulary; the name dates from an earlier, narrower feed-forward layer) and `500m`
+  (498,127,872). The trainer streams FineWeb-Edu or reads tokenised shards, writes checkpoints atomically, prunes old ones,
+  reshuffles the data stream on resume, can upload checkpoints to Hugging Face, and signs every checkpoint (see below).
+  [`train_regular_sft.py`](train_regular_sft.py) and [`train_regular_dpo.py`](train_regular_dpo.py) follow pretraining.
+  Results from the long runs are not recorded in this repo yet.
+- **Track 2: a post-training pipeline on Qwen (built, not yet run end to end).**
+  [`scripts/train/run_pipeline.py`](scripts/train/run_pipeline.py), configured by [`pipeline.yaml`](pipeline.yaml), runs
+  these stages in order (each can be run alone with `--stages`):
+
+  | Stage | Scripts | What it does |
+  |---|---|---|
+  | merge | [`merge_ties.py`](scripts/train/merge_ties.py) | TIES merge of Qwen2.5-7B-Instruct (0.65) and Qwen2.5-Coder-7B-Instruct (0.35), both diffed against their common base, Qwen2.5-7B |
+  | sft | [`ingest_swe_trajectories.py`](scripts/data/ingest_swe_trajectories.py), [`sft_unsloth.py`](scripts/train/sft_unsloth.py) | Fine-tunes on reasoning traces plus SWE-ZERO/HERO coding trajectories, in the tool format of [`scripts/harness.py`](scripts/harness.py) |
+  | abliterate | [`abliterate.py`](scripts/train/abliterate.py) | Removes the refusal direction (scale 0.65, top 10 layers) |
+  | dpo | [`dpo_unsloth.py`](scripts/train/dpo_unsloth.py) | Preference repair pass (beta 0.5) |
+  | rsi | [`rsi_loop.py`](scripts/train/rsi_loop.py) | Up to 8 rounds of: find capability gaps, generate targeted data, DPO, then a frozen-judge gate that keeps the round only if gaps improve and a calibration canary does not regress |
+  | gguf | llama.cpp | Quantised Q4_K_M export for Ollama |
+
+- **Experimental: Anthos on a Qwen backbone.** [`anthos_qwen/`](anthos_qwen/model.py) wraps a pretrained Qwen model
+  (default `Qwen/Qwen3.5-35B-A3B-Base`) with the Anthos bifurcation layer and a recurrent block, so the thought-stream idea
+  can be tested on strong pretrained weights instead of from zero. No results are recorded here yet.
+- **Paused, kept intact: the Anthos architecture** (the Thought-Token Bifurcated Recurrent Transformer) in
+  [`anthos/`](anthos/main.py) and [`train.py`](train.py). Nothing was deleted. Fixes since October are all opt-in, so every
+  trained checkpoint behaves as before: `thought_prefix_only` and `moe_fix_weight_order` make it strictly causal, and
+  `act_penalty="ponder"` gives the halting head a real gradient (the old penalty had none). Its full documentation is further
+  down this page.
+- **Checkpoint signing.** [`checkpoint_signing.py`](checkpoint_signing.py) writes a signed `<checkpoint>.sig.json` next to each
+  checkpoint (HMAC-SHA256, with a key kept outside the repo) and checks it *before* `torch.load`, so a changed or swapped file
+  is refused before it can run any code. `train_regular.py` signs on save and verifies on resume.
+- **Tests:** 132 pass and 1 is skipped (it needs the training shards). Run `python -m pytest -q tests/`.
 
 ## What the experiments showed
 
@@ -58,7 +84,7 @@ about step 11,000 of 30,000, so there is **no final head-to-head**. Anthos alone
 
 No removed part made the model clearly worse. On plain-text loss the regular model wins at this size.
 
-**3. Does the loop help when a task needs several steps in a row?** [`chain_probe.py`](chain_probe.py): follow k hops through a
+**3. Does the loop help when a task needs several steps in a row?** [`chain_probe.py`](scripts/eval/chain_probe.py): follow k hops through a
 random map of 8 nodes (chance 12.5%), 30,000 steps, staged from 1 hop up to 4.
 
 | Model | 1 hop | 2 hops | 3 hops | 4 hops |
@@ -71,7 +97,7 @@ and 3-hop was 99% only at 6 loops. A 7-layer regular model never learned even th
 Training with a random loop count made the model ignore its loops (the same accuracy at 1 loop as at 6). The loops are capped
 at 6, and the lookup skill appears only after about 5,000 to 12,000 steps, so short runs mislead.
 
-**4. The in-model memory bank** ([`memory_recall.py`](memory_recall.py)). As first built it could not learn to recall. With a
+**4. The in-model memory bank** ([`memory_recall.py`](scripts/tools/memory_recall.py)). As first built it could not learn to recall. With a
 direct path from memory into the sequence it recalls one fact perfectly (100%), two facts partly (16% to 23%), and four facts
 not at all (chance). A per-slot write and key-lookup variant did not work and is left switched off.
 
@@ -83,25 +109,39 @@ part back only if the multi-step probe shows it helps.
 
 ```bash
 pip install torch numpy tiktoken
-python make_pretrain_data.py --tokenizer tiktoken:cl100k_base --out data/pretrain_cl100k   # tokenise FineWeb-Edu shards
+python checkpoint_signing.py keygen      # once per machine set; copy the key to every machine that trains
+python scripts/data/make_pretrain_data.py --tokenizer tiktoken:cl100k_base --out data/pretrain_cl100k   # tokenise FineWeb-Edu shards
 python train_regular.py --preset 138m --data data/pretrain_cl100k --steps 30000 --run-name regular-138m
-python -m pytest -q tests/test_regular.py
+python -m pytest -q tests/
 ```
 
-Re-running with the same `--run-name` resumes from the latest checkpoint in `checkpoints/<run-name>/`.
+Re-running with the same `--run-name` resumes from the latest checkpoint in `checkpoints/<run-name>/`, after verifying its
+signature. Use `--streaming` to stream FineWeb-Edu from Hugging Face instead of building shards, and `--require-signed` to refuse
+unsigned checkpoints.
+
+The Qwen pipeline (needs a GPU, `mergekit`, `unsloth` and llama.cpp):
+
+```bash
+python scripts/train/run_pipeline.py --config pipeline.yaml
+python scripts/train/run_pipeline.py --config pipeline.yaml --stages abliterate,dpo,gguf --skip-existing
+```
 
 ## Repo map
 
 | Path | What it is |
 |---|---|
-| `regular/`, `train_regular.py` | The active regular model and its trainer |
+| `regular/`, `train_regular.py`, `train_regular_sft.py`, `train_regular_dpo.py` | The active regular model: pretraining, SFT and DPO |
+| `checkpoint_signing.py` | Checkpoint signing and verification (also a CLI: `keygen`, `sign`, `verify`) |
+| `pipeline.yaml`, `scripts/train/` | The Qwen post-training pipeline: merge, SFT, abliteration, DPO, RSI loop |
+| `scripts/harness.py` | Tool schemas and format constants shared by every SFT example, DPO pair and RSI trace |
+| `anthos_qwen/` | Experimental Anthos-on-Qwen transplant |
 | `anthos/`, `train.py` | The paused Anthos architecture and its trainer |
-| `ablate.py` | Tiny-scale ablation matrix (results in `results/ablation_small.jsonl`) |
-| `chain_probe.py`, `chain_ref.py` | Multi-step pointer-chasing probe and an ordinary-transformer reference |
-| `memory_recall.py` | Memory-bank recall probe |
-| `eval_ckpt.py`, `watch_run.py`, `launch_run.sh` | Checkpoint evaluation and run monitoring |
-| `make_pretrain_data.py`, `build_sft_cl100k.py`, `synth_*.py` | Data pipelines |
-| `docs/`, `TRAINING.md` | Anthos design notes and training guides (Anthos-era) |
+| `scripts/data/` | Data pipelines: pretraining shards, SFT and DPO data, distillation, SWE trajectories |
+| `scripts/eval/` | Evaluation and probes: ablations, multi-step `chain_probe.py`, gap detector and RSI gate, benchmarks, run monitoring |
+| `scripts/tools/` | Chat front ends, the memory-recall probe, teacher pilot, RL and SAE tools |
+| `scripts/deploy/` | RunPod and Vast.ai setup, launch, monitoring and serving |
+| `tests/` | Test suite |
+| `docs/` | Anthos design notes and training guides (Anthos-era) |
 
 ---
 
@@ -609,7 +649,7 @@ python -m anthos.serve --test
 # MODEL_CHECKPOINT=checkpoints/... QUANT_MODE=auto N_LOOPS=12
 ```
 
-The server exposes an OpenAI-compatible `/v1/completions` endpoint with Engram memory retrieval and FP8 quantization built in. See `anthos/serve.py` for the full Dockerfile instructions.
+The server exposes an OpenAI-compatible `/v1/completions` endpoint with Engram memory retrieval and FP8 quantization built in. See `scripts/deploy/serve.py` for the full Dockerfile instructions.
 
 ---
 
@@ -729,7 +769,7 @@ Loss dropped and sentence structure emerged within 2,000 steps on CPU — archit
 | [`anthos/multipack.py`](anthos/multipack.py) | Sequence packing — eliminates padding waste |
 | [`anthos/lora_pairs.py`](anthos/lora_pairs.py) | Dual LoRA adapter (fast/deep loop paths) |
 | [`anthos/quant.py`](anthos/quant.py) | FP8 inference quantization |
-| [`anthos/serve.py`](anthos/serve.py) | RunPod serverless worker (OpenAI-compatible) |
+| [`scripts/deploy/serve.py`](scripts/deploy/serve.py) | RunPod serverless worker (OpenAI-compatible) |
 | [`anthos/train_additions.py`](anthos/train_additions.py) | Drop-in training integration shim |
 | [`anthos/identity_hardening.py`](anthos/identity_hardening.py) | Cryptographic identity locking — special tokens, dual loss head, checkpoint signing |
 | [`anthos/scalable_growth.py`](anthos/scalable_growth.py) | Zero-reconstruction growth — expand 1B → 3B → 10B → 100B with one method call |
