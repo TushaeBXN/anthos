@@ -8,7 +8,7 @@
   [![License](https://img.shields.io/badge/License-CC_BY--NC_4.0-green?style=for-the-badge)](LICENSE)
   [![Architecture](https://img.shields.io/badge/Architecture-Decoder--only_Transformer-5B9BD5?style=for-the-badge)](regular/model.py)
   [![Anthos](https://img.shields.io/badge/Anthos_(looped)-Paused-lightgrey?style=for-the-badge)](docs/architecture.md)
-  [![Tests](https://img.shields.io/badge/Tests-132_passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
+  [![Tests](https://img.shields.io/badge/Tests-171_passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
 
 </div>
 
@@ -21,10 +21,21 @@ The project runs on two tracks: a model trained from scratch, and a post-trainin
 - **Track 1: the regular model, trained from scratch (active).** A plain decoder-only transformer in
   [`regular/`](regular/model.py), trained with [`train_regular.py`](train_regular.py). Presets: `138m` (152,587,008
   parameters with the 100K vocabulary; the name dates from an earlier, narrower feed-forward layer) and `500m`
-  (498,127,872). The trainer streams FineWeb-Edu or reads tokenised shards, writes checkpoints atomically, prunes old ones,
-  reshuffles the data stream on resume, can upload checkpoints to Hugging Face, and signs every checkpoint (see below).
-  [`train_regular_sft.py`](train_regular_sft.py) and [`train_regular_dpo.py`](train_regular_dpo.py) follow pretraining.
-  Results from the long runs are not recorded in this repo yet.
+  (498,127,872). The whole path is built and tested end to end:
+
+  | Stage | Script | Notes |
+  |---|---|---|
+  | data | [`make_pretrain_data.py`](scripts/data/make_pretrain_data.py) | cl100k shards with a held-out `val.bin`; `train_regular.py` refuses shards from any other tokenizer |
+  | pretrain | [`train_regular.py`](train_regular.py) | Shards or streamed FineWeb-Edu; streamed runs hold out 1% of documents for evaluation (`--heldout-frac`) |
+  | sft | [`train_regular_sft.py`](train_regular_sft.py) | Learns only the response; reports how many examples fit `--seq-len` |
+  | dpo | [`train_regular_dpo.py`](train_regular_dpo.py) | Standard DPO (summed float32 log-probs); `--datasets local` reads `{"prompt","chosen","rejected"}` JSONL |
+  | generate | [`generate_regular.py`](generate_regular.py) | `--instruct` for the trained format; `--temperature 0` is greedy |
+  | export | [`export_regular_gguf.py`](export_regular_gguf.py) | GGUF for llama.cpp and Ollama (f16/f32, `--quant Q4_K_M`), checked against llama.cpp itself |
+
+  Every stage shares one tokenizer (cl100k), one prompt format and one checkpoint saver
+  ([`regular/training.py`](regular/training.py)): atomic writes, older checkpoints pruned, optional Hugging Face upload,
+  and signing (see below). [`tests/test_pipeline_regular_e2e.py`](tests/test_pipeline_regular_e2e.py) runs the whole chain
+  on a tiny model on CPU in about 12 seconds. Results from the long runs are not recorded in this repo yet.
 - **Track 2: a post-training pipeline on Qwen (built, not yet run end to end).**
   [`scripts/train/run_pipeline.py`](scripts/train/run_pipeline.py), configured by [`pipeline.yaml`](pipeline.yaml), runs
   these stages in order (each can be run alone with `--stages`):
@@ -48,8 +59,9 @@ The project runs on two tracks: a model trained from scratch, and a post-trainin
   down this page.
 - **Checkpoint signing.** [`checkpoint_signing.py`](checkpoint_signing.py) writes a signed `<checkpoint>.sig.json` next to each
   checkpoint (HMAC-SHA256, with a key kept outside the repo) and checks it *before* `torch.load`, so a changed or swapped file
-  is refused before it can run any code. `train_regular.py` signs on save and verifies on resume.
-- **Tests:** 132 pass and 1 is skipped (it needs the training shards). Run `python -m pytest -q tests/`.
+  is refused before it can run any code. Every regular-model stage signs what it saves and verifies what it loads.
+- **Tests:** 171 pass and 1 is skipped (it needs the training shards). The GGUF checks against llama.cpp run when it is
+  installed. Run `python -m pytest -q tests/`.
 
 ## What the experiments showed
 
@@ -108,16 +120,42 @@ part back only if the multi-step probe shows it helps.
 ## Quick start (regular model)
 
 ```bash
-pip install torch numpy tiktoken
+pip install torch numpy tiktoken datasets
 python checkpoint_signing.py keygen      # once per machine set; copy the key to every machine that trains
-python scripts/data/make_pretrain_data.py --tokenizer tiktoken:cl100k_base --out data/pretrain_cl100k   # tokenise FineWeb-Edu shards
+python scripts/data/make_pretrain_data.py --out data/pretrain_cl100k     # tokenise FineWeb-Edu shards (cl100k)
 python train_regular.py --preset 138m --data data/pretrain_cl100k --steps 30000 --run-name regular-138m
+python train_regular_sft.py --init-from checkpoints/regular-138m/step_030000.pt --run-name regular-sft --datasets alpaca dolly
+python train_regular_dpo.py --init-from checkpoints/regular-sft/step_002000.pt --run-name regular-dpo --datasets orca_dpo
+python generate_regular.py --checkpoint checkpoints/regular-dpo/step_001000.pt --instruct --prompt "Name three rivers."
 python -m pytest -q tests/
 ```
 
-Re-running with the same `--run-name` resumes from the latest checkpoint in `checkpoints/<run-name>/`, after verifying its
-signature. Use `--streaming` to stream FineWeb-Edu from Hugging Face instead of building shards, and `--require-signed` to refuse
-unsigned checkpoints.
+Re-running any trainer with the same `--run-name` resumes from the latest checkpoint in `checkpoints/<run-name>/`, after
+verifying its signature. Use `--streaming` to stream FineWeb-Edu from Hugging Face instead of building shards, and
+`--require-signed` to refuse unsigned checkpoints.
+
+**Run it in Ollama.** Export to GGUF (needs llama.cpp for `--quant`, e.g. `brew install llama.cpp`):
+
+```bash
+python export_regular_gguf.py --checkpoint checkpoints/regular-dpo/step_001000.pt --out export/anthos.gguf --quant Q4_K_M
+```
+
+Then save this as `Modelfile.regular`, in the format the model was trained on (it was not trained with system prompts):
+
+```text
+FROM ./export/anthos-Q4_K_M.gguf
+TEMPLATE """### Instruction:
+{{ .Prompt }}
+
+### Response:
+"""
+PARAMETER stop "<|endoftext|>"
+```
+
+```bash
+ollama create anthos-regular -f Modelfile.regular
+ollama run anthos-regular
+```
 
 The Qwen pipeline (needs a GPU, `mergekit`, `unsloth` and llama.cpp):
 
@@ -130,7 +168,8 @@ python scripts/train/run_pipeline.py --config pipeline.yaml --stages abliterate,
 
 | Path | What it is |
 |---|---|
-| `regular/`, `train_regular.py`, `train_regular_sft.py`, `train_regular_dpo.py` | The active regular model: pretraining, SFT and DPO |
+| `regular/`, `train_regular.py`, `train_regular_sft.py`, `train_regular_dpo.py` | The active regular model: pretraining, SFT and DPO (shared pieces in `regular/training.py`) |
+| `generate_regular.py`, `export_regular_gguf.py` | Generation, and GGUF export for llama.cpp and Ollama |
 | `checkpoint_signing.py` | Checkpoint signing and verification (also a CLI: `keygen`, `sign`, `verify`) |
 | `pipeline.yaml`, `scripts/train/` | The Qwen post-training pipeline: merge, SFT, abliteration, DPO, RSI loop |
 | `scripts/harness.py` | Tool schemas and format constants shared by every SFT example, DPO pair and RSI trace |
