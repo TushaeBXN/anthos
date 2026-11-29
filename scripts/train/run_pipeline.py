@@ -142,6 +142,7 @@ def stage_abliterate(cfg: dict, skip_existing: bool) -> None:
             "--out", str(abl_out),
             "--factor", str(abl_cfg["scale"]),
             "--layers", "last-half",
+            "--top-layers", str(abl_cfg.get("top_layers", 10)),
         ],
         capture_output=False,
         text=True,

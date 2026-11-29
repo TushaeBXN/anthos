@@ -27,6 +27,10 @@ def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="/workspace/anthos-sft/merged_16bit")
     p.add_argument("--out", default="/workspace/anthos-dpo")
+    p.add_argument("--data", default=None,
+                   help="Local JSONL with {prompt,chosen,rejected}; falls back to UltraFeedback")
+    p.add_argument("--beta", type=float, default=0.1,
+                   help="DPO beta (KL penalty); 0.5 is safer for instruct models")
     p.add_argument("--epochs", type=int, default=1)
     p.add_argument("--batch", type=int, default=2)
     p.add_argument("--grad-accum", type=int, default=4)
@@ -36,8 +40,31 @@ def parse_args():
     return p.parse_args()
 
 
-def load_dpo_data(max_samples):
-    """Load UltraFeedback binarized — standard DPO preference pairs."""
+def load_dpo_data(max_samples, data_path=None):
+    """Load DPO preference pairs from a local JSONL or UltraFeedback."""
+    if data_path:
+        import json
+        from datasets import Dataset
+        rows = []
+        with open(data_path) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                obj = json.loads(line)
+                prompt = obj.get("prompt", obj.get("instruction", ""))
+                if not prompt or not obj.get("chosen") or not obj.get("rejected"):
+                    continue
+                rows.append({
+                    "prompt": f"<|im_start|>system\n{SYSTEM}<|im_end|>\n<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n",
+                    "chosen": obj["chosen"],
+                    "rejected": obj["rejected"],
+                })
+                if len(rows) >= max_samples:
+                    break
+        print(f"DPO dataset (local): {len(rows)} preference pairs from {data_path}")
+        return Dataset.from_list(rows)
+
     print("Loading UltraFeedback binarized...")
     ds = load_dataset("HuggingFaceH4/ultrafeedback_binarized", split="train_prefs", streaming=True)
 
@@ -93,7 +120,7 @@ def main():
         random_state=42,
     )
 
-    dataset = load_dpo_data(args.max_samples)
+    dataset = load_dpo_data(args.max_samples, data_path=args.data)
 
     training_args = DPOConfig(
         output_dir=args.out,
@@ -101,7 +128,7 @@ def main():
         per_device_train_batch_size=args.batch,
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
-        beta=0.1,
+        beta=args.beta,
         max_length=1024,
         max_prompt_length=512,
         fp16=not torch.cuda.is_bf16_supported(),
