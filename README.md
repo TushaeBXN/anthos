@@ -426,12 +426,11 @@ The pipeline covers 60+ topics across 10 instruction templates. Responses are tr
 
 ## Model Variants
 
-> **Custom Anthos architecture (from-scratch PyTorch):** two sizes trained — 74M (dim 512) and 126M (dim 768, 30,000 steps, 983M tokens).
-> The larger variants in the table are configurations; they have never been trained on the custom architecture.
-> A separate **1.5B model does exist** (`qwen_lora`, May 2026) — a LoRA fine-tune on Qwen2.5-1.5B-Instruct with the Anthos
-> identity and training pipeline applied. Loss ~1.87, first live conversation achieved. It is deployed as `anthos:latest` in Ollama
-> on the Intel MacBook Pro. It is not the custom Anthos architecture — it is Qwen2.5 weights with Anthos LoRA adapters.
-> More training is needed before it reaches its full potential.
+> **Three sizes have been trained on the custom Anthos architecture:** 74M (dim 512), 126M (dim 768, 30,000 steps, 983M tokens),
+> and a **1.5B custom model** (~1.54B parameters) deployed as `anthos:latest` on the Intel MacBook Pro.
+> The 1.5B is the custom from-scratch PyTorch architecture — not a Qwen LoRA. It exists and runs; it needs more training
+> and more data before it reaches its full potential. The larger variants in the table above are design targets only.
+> The separate `qwen_lora` run (May 2026, also 1.5B) was a distinct experiment: LoRA fine-tuning on Qwen2.5-1.5B-Instruct.
 
 | Variant | `dim` | Experts | Thought Tokens | Loop Iters | Context |
 |---|---|---|---|---|---|
@@ -832,9 +831,10 @@ Loss dropped and sentence structure emerged within 2,000 steps on CPU — archit
 
 ## Growth Roadmap
 
-> **Design targets only.** Nothing above 126M parameters has been trained on the **custom Anthos architecture from scratch**.
-> The 1.5B `qwen_lora` model (May 2026) was trained as a LoRA fine-tune on Qwen2.5-1.5B-Instruct — it exists and runs,
-> but it is not the custom architecture. The scalable growth path itself has not been exercised on any model.
+> **Design targets above 1.5B only.** A custom 1.5B Anthos model (~1.54B parameters) was trained and is deployed as
+> `anthos:latest` on the Intel MacBook Pro — this is the custom from-scratch architecture, not a Qwen LoRA.
+> It needs more training and data to reach its potential. Sizes above 1.5B are design targets only, and the
+> scalable growth path has not been exercised.
 
 Anthos is designed to scale from 1B to 100B parameters **without reconstruction** — trained weights carry forward at every stage.
 
