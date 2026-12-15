@@ -630,6 +630,18 @@ def _save_results(tag: str, summary: dict[str, Any], records: list[dict[str, Any
     print("=" * 72 + "\n", flush=True)
 
 
+def _warn_if_ollama_busy(target_model: str) -> None:
+    """Warn if another large model (e.g. a scheduled 2 AM cron job) is currently loaded in Ollama."""
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_URL}/api/ps", timeout=5) as r:
+            models = json.loads(r.read().decode("utf-8")).get("models", [])
+        others = [m.get("name", "") for m in models if m.get("name") and m.get("name") != target_model and m.get("size", 0) > 4_000_000_000]
+        if others:
+            print(f"[WARN] Another large model is active in Ollama ({others}) — avoid running during local cron windows to prevent RAM eviction.", flush=True)
+    except Exception:
+        pass
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", required=True, choices=["humanevalplus", "ifeval", "gsm8k", "simpleqa", "xstest"])
@@ -637,6 +649,7 @@ def main() -> None:
     ap.add_argument("--target", default="raw", choices=["raw", "system"])
     ap.add_argument("--n", type=int, default=200)
     args = ap.parse_args()
+    _warn_if_ollama_busy(args.model)
 
     if args.bench == "humanevalplus":
         run_humanevalplus(args.model, limit=0 if args.n >= 164 else args.n)
