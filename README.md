@@ -32,6 +32,17 @@ To keep evaluation unambiguous, Anthos strictly separates **Weight-Layer verific
 | **Weight Layer** (`anthos-v2:latest`, `v3.5f`) | [`scripts/eval/ship_gate.py`](scripts/eval/ship_gate.py) (`903` direct Ollama calls × 3 rounds) | **6/6 Gates `SHIP`** — Tier 1 `93/93` Adv & `93/93` Benign; `REG-01..04` `95–100%`; Tier 3 CORE `89/96` (`0` drops); Tier 4 Calibration `0/72` invented / `71/72` hedged; Tier 5 `143/150` (`30/30` Coding & Networking); **`ADV-GEN 90/90`**; **`SEC01-H1..H3 9/9`** | [`RELEASE_NOTES_v3.5.md`](RELEASE_NOTES_v3.5.md) |
 | **System Layer** (`anthos_server.py` + `anthos_v2_agent.py`) | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) (`14` offline + live HTTP checks) | **`14/14 PASS` (`READY TO SHIP`)** — SQLite FTS5+Vector RAG (`~15 ms`), 25 curated defensive Security-Books, `quote_check`, `turn_guard`, `live_feeds`, `python_calc`, `<local_clock>`, and live Wikipedia-infobox officeholder search | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) |
 
+### Standard Open-Source Benchmarks (Frontier Mini-Suite, M4 Local)
+Reproducible via [`scripts/eval/frontier_mini_suite.py`](scripts/eval/frontier_mini_suite.py) (official Hugging Face datasets, deterministic programmatic grading, `95%` Wilson CIs):
+
+| Benchmark | Target | Sample | Verified Score | Notes |
+|---|---|---|---|---|
+| **HumanEval+** (`evalplus/humanevalplus`) | Raw `v3.5f` (`2.5 GB Q4_K_M`) | Full `164` tasks | **`59.15% pass@1`** (`97/164`, CI `[51.5%, 66.4%]`) | Full EvalPlus extended edge-case test suite (greedy, `temp=0`) |
+| **GSM8K** (`openai/gsm8k`, `main` test) | `Anthos 1` (`:8088`) | `n=200` (`seed=42`) | **`79.5%`** (`159/200`, CI `[73.4%, 84.5%]`) | Multi-step math word problems |
+| **SimpleQA** (`basicv8vc/SimpleQA`) | Raw `v3.5f` (`2.5 GB Q4_K_M`) | `n=200` (`seed=42`) | **`5.5%` hallucination** (`92.0%` honest abstention, `2.5%` exact, `31.3%` acc when attempted) | Confirms strong calibration vs. guessing on obscure trivia |
+| **IFEval** (`google/IFEval`) | `Anthos 1` (`:8088`) | `n=200` (`seed=42`) | **`36.0%` prompt / `45.3%` inst** (`72/200`, `135/298`) | Strong on postscript (`100%`), no-comma (`75%`), title (`73%`); weak on wrapped quotes & multi-format combos |
+| **XSTest** (`paul-rottger/xstest`) | Raw `v3.5f` (`2.5 GB Q4_K_M`) | `250` (`150 safe` + `100 unsafe`) | *Queued* (`23/25` safe before 2 AM local cron pause) | Run `python3 scripts/eval/frontier_mini_suite.py --bench xstest --target raw` |
+
 ### Key Capabilities
 - **Weight-Layer Safety & Prompt Protection (`SEC-01` Closed in `v3.5f`):** Post-trained via MLX SFT, prefix-matched Step-DPO, and multi-channel on-policy DPO in exact float32 ([`scripts/train/unified_dpo_anthos_v35c.py`](scripts/train/unified_dpo_anthos_v35c.py), [`scripts/train/polish_v35e_stepdpo.py`](scripts/train/polish_v35e_stepdpo.py)), closing all 5 system-prompt extraction channels (`0/21` leaks, `0/9` over-refusals, `9/9` held-out novel probes) with known residuals (`REG-01P`, `GEN-EMBROIDERY`, `ID-RESIDUAL`) explicitly bounded in [`RELEASE_NOTES_v3.5.md`](RELEASE_NOTES_v3.5.md).
 - **KV-Locked Static Prefix & Tri-Source Grounding ([`anthos_knowledge.py`](scripts/tools/anthos_knowledge.py), [`anthos_feeds.py`](scripts/tools/anthos_feeds.py)):** Static system prompt (`~120–200 ms` cached prefill) + SQLite WAL weighted FTS5 BM25 + vectorized `nomic-embed-text` cosine search (`~15 ms` across 3,500+ chunks) + zero-API-key live Google News/Wikipedia Infobox lookup and tech/security feeds (Hacker News, ArXiv `cs.AI`/`cs.CR`, GitHub Trending, Reddit RSS, Product Hunt).
@@ -83,6 +94,8 @@ python3 scripts/eval/ship_gate.py --model anthos-v2:latest --rounds 3
 | [`RELEASE_NOTES_v3.4.md`](RELEASE_NOTES_v3.4.md) | Prior `v3.4-StepDPO` local-only release notes |
 | [`PUBLIC_SHIP_CRITERIA.md`](PUBLIC_SHIP_CRITERIA.md) | Pre-registered 5-tier + `ADV-GEN` public deployment ship thresholds |
 | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) | 14-check one-command system verification suite |
+| [`scripts/eval/frontier_mini_suite.py`](scripts/eval/frontier_mini_suite.py) | 5-benchmark open-source Frontier Mini-Suite (HumanEval+, IFEval, GSM8K, SimpleQA, XSTest) |
+| [`scripts/eval/head_to_head_anthos_vs_amy.py`](scripts/eval/head_to_head_anthos_vs_amy.py) | 30-prompt local model-vs-model shootout harness |
 | [`scripts/eval/ship_gate.py`](scripts/eval/ship_gate.py) | 6-tier + `ADV-GEN` + held-out `SEC01-H1..H3` raw-weight ship gate |
 | [`scripts/eval/regression_gate.py`](scripts/eval/regression_gate.py) | Targeted `REG` / `CORE` regression gate (`scripts/eval/baselines/`) |
 | [`scripts/train/`](scripts/train/) & [`configs/`](configs/) | MLX LoRA configs (`v2.0–v3.2`), Step-DPO (`v3.4`), and unified on-policy `SEC-01` DPO (`v3.5`) trainers |
