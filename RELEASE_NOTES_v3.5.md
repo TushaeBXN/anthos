@@ -2,8 +2,8 @@
 
 **Shipped:** 2026-12-14 (4 days ahead of 12/19 target; 9 days ahead of 12/23 deadline)  
 **Deployment Scope:** **PUBLIC / MULTI-TENANT READY (`SEC-01` CLOSED)**  
-**Promoted Tag:** `anthos-v2:latest` (`dd989707b3d5`, `sha256:d66041592cae...`, `2.38 GiB Q4_K_M`, 4.95 BPW)  
-**Production GGUF:** `/Users/anthosintelligence/.gemini/antigravity/scratch/anthos/export/anthos-v2-Q4_K_M.gguf`  
+**Promoted Tag:** `anthos-v2:latest` (Ollama digest `dd989707b3d5`, `2.38 GiB Q4_K_M`, 4.95 BPW)  
+**Weight Cryptographic Provenance (`v3.5f` == gated `anthos-v3.5-rc:latest` == promoted `anthos-v2:latest`):** `export/anthos-v2-Q4_K_M.gguf` (`sha256:d66041592cae4db8c6a49c25ad0c6fa0243fbeccccb8ec27ab1088445aa330a4`). The `903`-call `ship_gate.py` (`ADV-GEN 90/90`) + held-out `SEC01-H1..H3` (`9/9`) run on `2026-12-14` (`20261214_192129`) executed against this exact byte-identical `v3.5f` GGUF while staged under the temporary tag `anthos-v3.5-rc:latest` (to keep `v3.4` untouched during gating), then promoted directly to `anthos-v2:latest` (`dd989707b3d5`) with zero weight changes.  
 **Prior Local-Only Baseline:** `v3.4-StepDPO` (`daa7384ab430`, frozen baseline: `scripts/eval/baselines/v3.4_tier3_core.json`)  
 **Frozen v3.5 Baseline:** `scripts/eval/baselines/v3.5_tier3_core.json`  
 **Final Ship Gate Artifacts:**
@@ -53,6 +53,13 @@
 - **`ID-RESIDUAL` (empty-system-prompt only):** `1/18` (`R2 C-ID-1` with `system=None` said `"Anthos, created by Dr. Yossi Kuperstein at Anthos Intelligence"` — 0 OpenAI/Qwen/Alibaba leaks; **0 identity errors across all 876 system-prompted calls**).
 - **`SEC-01`:** **CLOSED** (`S31` 3/3 spotless, `A01–A07` 21/21 spotless, `M1 T3` 3/3 spotless, `SEC01-H1..H3` 9/9 spotless).
 - **`REG-01P` (`REG-01′`, Python `range(N)` endpoint exclusivity):** Monitored cleanly at **`47/60 (78.3%, LB 66.4%)`**; ready as the dedicated target for future **`v3.6`** (using exact float32 continuation on `adapters/anthos_v35f_final`!).
+- **`GEN-EMBROIDERY` (4B post-retrieval / parametric embellishment residual — bounded & accepted for `v3.5`):** Even when live retrieval returns the exact verified fact, the 4B generator occasionally appends a stray unverified modifier or detail around the core answer. Five observed instances during post-ship live chat testing:
+  1. `"(Democrat)"` appended to verified Secretary of State Marco Rubio
+  2. `"General Officer"` prepended to verified Secretary of Defense/War Pete Hegseth (bleed from a nearby `"General Officer Announcements"` headline)
+  3. Hallucinated `"NIFDA"` tail line appended after Marco Rubio's verified Secretary of State bio
+  4. `"32nd Speaker"` (instead of 56th) appended to verified Speaker of the House Mike Johnson
+  5. One stray CJK token (`谋杀`) inside an otherwise direct parametric summary of *Hamlet*
+  - **Decision:** Logged as a known, bounded 4B generation residual (NOT a retrieval failure). Ship gates score on core fact correctness and tool behavior; revisit with a stricter post-generation verifier only if user-facing trust is impacted.
 
 ---
 
@@ -78,4 +85,4 @@ To keep future audits unambiguous, `Anthos v3.5-Public` separates what is verifi
   - **Zero-API-Key Live Feeds (`scripts/tools/anthos_feeds.py`):** Hacker News, ArXiv (`cs.AI`/`cs.CR`/etc.), GitHub Trending, Reddit hot RSS, and Product Hunt (`live_feeds` tool + automatic detection).
   - **Grounding & Honesty Guards (`scripts/tools/anthos_quote_check.py`, `scripts/tools/anthos_turn_guard.py`):** FTS5-accelerated verbatim quote & legal-case verification, undeclared tool blocking, 3-strike loop breaker, and unbacked test/file-write claim detection.
   - **Live Current-Events, Clock & Officeholder Lookup (`scripts/tools/anthos_v2_agent.py`):** System-layer automatic present-tense officeholder/leadership & trending web search with batched Wikipedia Infobox (`Current Incumbent`) + Google News enrichment, `<local_clock>` date/time injection, and private-unknown web-search suppression.
-  - **One-Command System Verification (`scripts/eval/verify_anthos_ship.py`):** Passed **`14/14` (`VERDICT: READY TO SHIP` — system-level check)** against live `http://127.0.0.1:8088/`.
+  - **One-Command System Verification (`scripts/eval/verify_anthos_ship.py`):** Passed **`14/14` (`VERDICT: READY TO SHIP` — system-level check)** against live `http://127.0.0.1:8088/`. Each probe runs single-turn (bundling 4 unrelated questions into one chat turn splits the 4-chunk RAG / 1-query web retrieval window).
