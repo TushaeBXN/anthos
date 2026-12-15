@@ -1,0 +1,39 @@
+# Anthos v2.5 M4 16GB Surgical Priors & Modular-Offset LoRA Config
+# Resumes from adapters/anthos_v24/adapters.safetensors for 1.03 full epochs (215 iters on 209 rows)
+# targeting REG-01 (index trace), REG-02 (product rule + identity contrast),
+# REG-03 (lambda invoke + PEP 8), REG-04 (general signed modular offsets) + core replay.
+model: mlx-community/Qwen3-4B-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/data/anthos_v25_mlx
+adapter_path: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v25
+resume_adapter_file: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v24/adapters.safetensors
+
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.05
+
+batch_size: 1
+grad_accumulation_steps: 2
+max_seq_length: 1024
+grad_checkpoint: true
+mask_prompt: true
+clear_cache_threshold: 2000000000
+
+# 215 micro-steps = 107 AdamW updates = 1.03 full epochs (~9-10 min on M4)
+iters: 215
+learning_rate: 1.8e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 10
+  warmup_init: 1.0e-6
+  arguments: [1.8e-5, 100, 2.0e-6]
+
+steps_per_report: 25
+steps_per_eval: 70
+val_batches: 15
+save_every: 215
+seed: 2028

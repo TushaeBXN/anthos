@@ -1,0 +1,39 @@
+# Anthos v2.4 M4 16GB Bucketed Polish LoRA Config
+# Resumes from adapters/anthos_v23/adapters.safetensors for 1.007 full epochs (430 iters on 427 rows)
+# covering 5 disjoint buckets: safety_refusal_vs_benign, calibration_uncertainty,
+# reasoning_methods_gen (paraphrase-diverse), constrained_tool_and_think, and core_replay.
+model: mlx-community/Qwen3-4B-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/data/anthos_v24_mlx
+adapter_path: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v24
+resume_adapter_file: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v23/adapters.safetensors
+
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.05
+
+batch_size: 1
+grad_accumulation_steps: 2
+max_seq_length: 1024
+grad_checkpoint: true
+mask_prompt: true
+clear_cache_threshold: 2000000000
+
+# 430 micro-steps = 215 gentle AdamW updates = 1.007 full epochs (~19-20 min on M4)
+iters: 430
+learning_rate: 1.6e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 12
+  warmup_init: 1.0e-6
+  arguments: [1.6e-5, 205, 2.0e-6]
+
+steps_per_report: 25
+steps_per_eval: 107
+val_batches: 20
+save_every: 215
+seed: 2027
