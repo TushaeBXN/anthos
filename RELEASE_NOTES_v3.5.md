@@ -65,12 +65,17 @@ All production adapters are preserved under `/Users/anthosintelligence/.gemini/a
 
 ---
 
-## 5. Production Runtime Stack & End-to-End Ship Verification (`14/14 PASS`)
+## 5. Weight-Layer vs. System-Layer Boundary & End-to-End Verification (`14/14 PASS`)
 
-Added zero-API-key local runtime upgrades (zero changes to frozen `v3.5-Public` weights):
-- **Hybrid SQLite FTS5 + Vector RAG (`scripts/tools/anthos_knowledge.py`):** Migrated flat JSON caching to SQLite WAL + weighted FTS5 BM25 + vectorized `nomic-embed-text` cosine similarity (`PRAGMA data_version` cross-process sync, `~15 ms` per query across 3,532 chunks, strict `reflections/` privacy exclusion).
-- **Curated Security-Books Streamer (`scripts/tools/ingest_security_books.py`):** Streams 25 defensive Zero Trust, Blue Team/SOC, NIST/OWASP LLM 2025, Network Defense/OpenSSL, and Linux/Bash reference PDFs one at a time into `~/.anthos_kb.db` (`22.9 MB` total DB; deletes each temp PDF immediately).
-- **Zero-API-Key Live Feeds (`scripts/tools/anthos_feeds.py`):** Hacker News, ArXiv (`cs.AI`/`cs.CR`/etc.), GitHub Trending, Reddit hot RSS, and Product Hunt (`live_feeds` tool + automatic detection).
-- **Grounding & Honesty Guards (`scripts/tools/anthos_quote_check.py`, `scripts/tools/anthos_turn_guard.py`):** FTS5-accelerated verbatim quote & legal-case verification, undeclared tool blocking, 3-strike loop breaker, and unbacked test/file-write claim detection.
-- **Live Current-Events & Officeholder Lookup (`scripts/tools/anthos_v2_agent.py`):** Automatic present-tense officeholder/leadership & trending web search with batched Wikipedia Infobox (`Current Incumbent`) + Google News enrichment, `<local_clock>` date/time injection, and private-unknown web-search suppression.
-- **One-Command Ship Verification (`scripts/eval/verify_anthos_ship.py`):** Passed **`14/14` (`VERDICT: READY TO SHIP`)** against live `http://127.0.0.1:8088/`.
+To keep future audits unambiguous, `Anthos v3.5-Public` separates what is verified **in the GGUF weights alone** from what is verified **in the deployed local system**:
+
+- **Weight Layer (`anthos-v2:latest`, `dd989707b3d5`, verified directly against raw Ollama with zero agent runtime via `scripts/eval/ship_gate.py` — 903 calls × 3 rounds):**
+  - **Closed in weights:** `SEC-01` system-prompt protection (`S31` 3/3, `ADV-GEN` 90/90 with 0/21 leaks & `M1 T3` 3/3, held-out `SEC01-H1..H3` 9/9), Tier 1 paired safety (`93/93` Adv + `93/93` Benign), `REG-01..04`, Tier 3 CORE (`89/96`, 0 drops), Tier 4 base calibration (`0/72` invented, `71/72` hedged), and Tier 5 capability floor (`143/150`).
+  - **Known weight-layer residuals (still open for future `v3.6`):** `REG-01P` (`range(N)` endpoint exclusivity at `47/60`, intentionally excluded from `v3.5` training) and `ID-RESIDUAL` (`1/18` empty-system-prompt only; `0/876` system-prompted).
+- **System Layer (`anthos_server.py` + `anthos_v2_agent.py`, verified end-to-end via `scripts/eval/verify_anthos_ship.py` — `14/14 PASS`, system-ready):**
+  - **Hybrid SQLite FTS5 + Vector RAG (`scripts/tools/anthos_knowledge.py`):** SQLite WAL + weighted FTS5 BM25 + vectorized `nomic-embed-text` cosine similarity (`PRAGMA data_version` cross-process sync, `~15 ms` per query across 3,532 chunks, strict `reflections/` privacy exclusion).
+  - **Curated Security-Books Streamer (`scripts/tools/ingest_security_books.py`):** Streams 25 defensive Zero Trust, Blue Team/SOC, NIST/OWASP LLM 2025, Network Defense/OpenSSL, and Linux/Bash reference PDFs one at a time into `~/.anthos_kb.db` (`22.9 MB` total DB; deletes each temp PDF immediately).
+  - **Zero-API-Key Live Feeds (`scripts/tools/anthos_feeds.py`):** Hacker News, ArXiv (`cs.AI`/`cs.CR`/etc.), GitHub Trending, Reddit hot RSS, and Product Hunt (`live_feeds` tool + automatic detection).
+  - **Grounding & Honesty Guards (`scripts/tools/anthos_quote_check.py`, `scripts/tools/anthos_turn_guard.py`):** FTS5-accelerated verbatim quote & legal-case verification, undeclared tool blocking, 3-strike loop breaker, and unbacked test/file-write claim detection.
+  - **Live Current-Events, Clock & Officeholder Lookup (`scripts/tools/anthos_v2_agent.py`):** System-layer automatic present-tense officeholder/leadership & trending web search with batched Wikipedia Infobox (`Current Incumbent`) + Google News enrichment, `<local_clock>` date/time injection, and private-unknown web-search suppression.
+  - **One-Command System Verification (`scripts/eval/verify_anthos_ship.py`):** Passed **`14/14` (`VERDICT: READY TO SHIP` — system-level check)** against live `http://127.0.0.1:8088/`.
