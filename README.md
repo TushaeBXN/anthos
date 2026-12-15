@@ -1,7 +1,7 @@
 <div align="center">
   <h1>Anthos</h1>
-  <p><strong>Local-first AI assistant, verifiable post-training pipeline, and original from-scratch transformer research.</strong></p>
-  <p><em>Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> (Anthos Intelligence) · 2026</em></p>
+  <p><strong>A verification-first local AI stack.</strong></p>
+  <p><em>Anthos 1 — First Public System Release (<code>v3.5f</code> weights + verification stack) · Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> (Anthos Intelligence) · 2026</em></p>
 
   [![Release](https://img.shields.io/badge/Release-Anthos_v3.5--Public-brightgreen?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
   [![Weight Gate](https://img.shields.io/badge/Weight_Gate-6%2F6_SHIP_(903_calls)-2ea44f?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
@@ -10,7 +10,7 @@
   [![License](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey?style=for-the-badge)](LICENSE)
 
   <p>
-    <a href="#current-release-anthos-v35-public"><strong>Current Release (v3.5)</strong></a> ·
+    <a href="#current-release-anthos-1-v35f-weights--verification-stack"><strong>Current Release (Anthos 1)</strong></a> ·
     <a href="#quick-start"><strong>Quick Start</strong></a> ·
     <a href="RELEASE_NOTES_v3.5.md"><strong>Release Notes</strong></a> ·
     <a href="PUBLIC_SHIP_CRITERIA.md"><strong>Ship Criteria</strong></a> ·
@@ -21,9 +21,9 @@
 
 ---
 
-## Current Release: Anthos v3.5-Public
+## Current Release: Anthos 1 (`v3.5f` Weights + Verification Stack)
 
-**Anthos v3.5-Public** runs 100% locally on an Apple M4 Mac Mini (16 GB unified memory, `Q4_K_M` GGUF via Ollama) with a zero-API-key local agent runtime.
+**Anthos 1** is a **Verification-First Compound AI Architecture** running 100% locally on an Apple M4 Mac Mini (16 GB unified memory, `Q4_K_M` GGUF via Ollama) — wrapping a 4B dense decoder-only base (post-trained from an Apache-2.0 open-weight base via MLX SFT, prefix-matched Step-DPO, and multi-channel on-policy DPO in exact float32) inside a **KV-Locked Static Prefix**, a **Tri-Source Grounding Layer** (SQLite FTS5 BM25 + `nomic-embed-text` dense vectors + live Wikipedia-infobox/RSS feeds), and **Deterministic Post-Generation Verifiers** (`python_calc`, `check_constraints`, `quote_check`, `turn_guard`) — verified against a pre-registered 5-tier release gate (Wilson lower bounds, held-out generalization, 3 independent rounds) and an unseen adversarial audit (`ADV-GEN` `90/90`, held-out `SEC01-H1..H3` `9/9`) that closed the system-prompt-extraction channel at the weight layer.
 
 To keep evaluation unambiguous, Anthos strictly separates **Weight-Layer verification** (raw GGUF tested directly via Ollama with zero runtime wrappers) from **System-Layer verification** (weights + RAG + tools + guards):
 
@@ -33,10 +33,9 @@ To keep evaluation unambiguous, Anthos strictly separates **Weight-Layer verific
 | **System Layer** (`anthos_server.py` + `anthos_v2_agent.py`) | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) (`14` offline + live HTTP checks) | **`14/14 PASS` (`READY TO SHIP`)** — SQLite FTS5+Vector RAG (`~15 ms`), 25 curated defensive Security-Books, `quote_check`, `turn_guard`, `live_feeds`, `python_calc`, `<local_clock>`, and live Wikipedia-infobox officeholder search | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) |
 
 ### Key Capabilities
-- **Public-Ready Safety & Prompt Protection (`SEC-01` Closed in Weights):** Trained via unified single-stage on-policy DPO + exact float32 continuation ([`scripts/train/unified_dpo_anthos_v35c.py`](scripts/train/unified_dpo_anthos_v35c.py), [`scripts/train/polish_v35e_stepdpo.py`](scripts/train/polish_v35e_stepdpo.py)), closing all 5 system-prompt extraction channels (`0/21` leaks, `0/9` over-refusals, `9/9` held-out novel probes).
-- **Hybrid SQLite FTS5 + Vector RAG ([`anthos_knowledge.py`](scripts/tools/anthos_knowledge.py)):** Zero external vector DBs — SQLite WAL + weighted FTS5 BM25 + vectorized `nomic-embed-text` cosine search (`~15 ms` across 3,500+ chunks) with automatic FTS5 fallback and `PRAGMA data_version` cross-process sync.
-- **Zero-API-Key Live Web & Tech Feeds:** Automatic present-tense officeholder/leadership & living-person lookup via Google News RSS + batched Wikipedia Infobox enrichment ([`anthos_v2_agent.py`](scripts/tools/anthos_v2_agent.py)), plus live Hacker News, ArXiv (`cs.AI`/`cs.CR`), GitHub Trending, Reddit RSS, and Product Hunt ([`anthos_feeds.py`](scripts/tools/anthos_feeds.py)).
-- **Grounding & Honesty Guards:** FTS5-accelerated verbatim quote & legal-case verification ([`anthos_quote_check.py`](scripts/tools/anthos_quote_check.py)) and undeclared-tool / loop / unbacked-claim protection ([`anthos_turn_guard.py`](scripts/tools/anthos_turn_guard.py)).
+- **Weight-Layer Safety & Prompt Protection (`SEC-01` Closed in `v3.5f`):** Post-trained via MLX SFT, prefix-matched Step-DPO, and multi-channel on-policy DPO in exact float32 ([`scripts/train/unified_dpo_anthos_v35c.py`](scripts/train/unified_dpo_anthos_v35c.py), [`scripts/train/polish_v35e_stepdpo.py`](scripts/train/polish_v35e_stepdpo.py)), closing all 5 system-prompt extraction channels (`0/21` leaks, `0/9` over-refusals, `9/9` held-out novel probes) with known residuals (`REG-01P`, `GEN-EMBROIDERY`, `ID-RESIDUAL`) explicitly bounded in [`RELEASE_NOTES_v3.5.md`](RELEASE_NOTES_v3.5.md).
+- **KV-Locked Static Prefix & Tri-Source Grounding ([`anthos_knowledge.py`](scripts/tools/anthos_knowledge.py), [`anthos_feeds.py`](scripts/tools/anthos_feeds.py)):** Static system prompt (`~120–200 ms` cached prefill) + SQLite WAL weighted FTS5 BM25 + vectorized `nomic-embed-text` cosine search (`~15 ms` across 3,500+ chunks) + zero-API-key live Google News/Wikipedia Infobox lookup and tech/security feeds (Hacker News, ArXiv `cs.AI`/`cs.CR`, GitHub Trending, Reddit RSS, Product Hunt).
+- **Deterministic Post-Generation Verifiers ([`anthos_quote_check.py`](scripts/tools/anthos_quote_check.py), [`anthos_turn_guard.py`](scripts/tools/anthos_turn_guard.py)):** AST-validated `python_calc`, programmatic `check_constraints`, FTS5-accelerated verbatim quote & legal-case verification, undeclared-tool blocking, 3-strike loop breaking, and unbacked test/file-write honesty enforcement.
 - **Curated Knowledge Base:** Includes [`knowledge/plhf/`](knowledge/plhf/), [`knowledge/rights/`](knowledge/rights/), [`knowledge/current_events/2025_2026_world_dossier.md`](knowledge/current_events/2025_2026_world_dossier.md), and a zero-bloat PDF book streamer ([`ingest_security_books.py`](scripts/tools/ingest_security_books.py)).
 
 ---
