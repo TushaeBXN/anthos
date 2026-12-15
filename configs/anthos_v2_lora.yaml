@@ -1,0 +1,38 @@
+# Anthos v2 M4 16GB-Safe, NaN-Free All-Linear LoRA Config
+# Targets ALL linear projections (attention + MLP) across top 16 layers.
+model: mlx-community/Qwen3-4B-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/data/anthos_v2_mlx
+adapter_path: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v2
+
+# Top 16 layers (attention + MLP): ~7.3M trainable params — fits easily in 16 GB with AdamW
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.05
+
+# Zero-truncation, zero-OOM M4 16GB profile (all dataset rows verified <= 896 tokens)
+batch_size: 1
+grad_accumulation_steps: 2
+max_seq_length: 1024
+grad_checkpoint: true
+mask_prompt: true
+clear_cache_threshold: 2000000000
+
+# 700 micro-steps = 350 clean AdamW updates with cosine decay
+iters: 700
+learning_rate: 4.0e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 20
+  warmup_init: 1.0e-6
+  arguments: [4.0e-5, 330, 4.0e-6]
+
+steps_per_report: 25
+steps_per_eval: 175
+val_batches: 20
+save_every: 350
+seed: 42

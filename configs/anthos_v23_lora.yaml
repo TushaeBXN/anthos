@@ -1,0 +1,39 @@
+# Anthos v2.3 M4 16GB Continual-Learning LoRA Config
+# Resumes from adapters/anthos_v22/adapters.safetensors for 1.00 full epoch (590 iters on 588 rows)
+# covering 100% of PLH-F v2.0 blueprint, verified civics/whistleblowers/Fred Hampton/AI realism,
+# live web_search trajectories, zero-prompt identity lock, nia-ai history/poverty, and core replay.
+model: mlx-community/Qwen3-4B-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/data/anthos_v23_mlx
+adapter_path: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v23
+resume_adapter_file: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v22/adapters.safetensors
+
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.05
+
+batch_size: 1
+grad_accumulation_steps: 2
+max_seq_length: 1024
+grad_checkpoint: true
+mask_prompt: true
+clear_cache_threshold: 2000000000
+
+# 590 micro-steps = 295 gentle AdamW updates = 1.003 full epochs (~30-33 min on M4)
+iters: 590
+learning_rate: 2.0e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 15
+  warmup_init: 1.0e-6
+  arguments: [2.0e-5, 280, 2.5e-6]
+
+steps_per_report: 25
+steps_per_eval: 147
+val_batches: 20
+save_every: 295
+seed: 2026

@@ -14,8 +14,19 @@ build/
 *.pth
 *.bin
 *.safetensors
+*.gguf
 checkpoints/
 runs/
+export/
+adapters/
+
+# Local SQLite indexes, MLX training splits, eval run logs, RC Modelfiles
+*.db
+*.db-wal
+*.db-shm
+data/anthos_v*_mlx/
+scripts/eval/results/
+Modelfile.anthos_*rc
 
 # Datasets (raw/downloaded data ignored, but persona JSON is tracked)
 data/*.jsonl

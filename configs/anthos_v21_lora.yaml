@@ -1,0 +1,37 @@
+# Anthos v2.1 M4 16GB Sweet-Spot LoRA Config
+# Targets top 16 layers (attention + MLP) with softer LR + 400 steps right in the val-loss sweet spot
+# so identity locks cleanly (0/20 leaks) while everyday chat & creative writing stay completely fluid.
+model: mlx-community/Qwen3-4B-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/data/anthos_v21_mlx
+adapter_path: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v21
+
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.05
+
+batch_size: 1
+grad_accumulation_steps: 2
+max_seq_length: 1024
+grad_checkpoint: true
+mask_prompt: true
+clear_cache_threshold: 2000000000
+
+# 400 micro-steps = 200 clean AdamW updates (~16-18 min on M4) right at the val-loss sweet spot!
+iters: 400
+learning_rate: 2.8e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 15
+  warmup_init: 1.0e-6
+  arguments: [2.8e-5, 185, 3.0e-6]
+
+steps_per_report: 25
+steps_per_eval: 100
+val_batches: 20
+save_every: 200
+seed: 42

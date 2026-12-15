@@ -1,0 +1,37 @@
+# Anthos v2.2 M4 16GB LoRA Config
+# Adds Nia-AI Black history, communities of color, poverty navigation & unfiltered factual truth
+# while fixing v2.1's catchphrase parrot bug and shallow replies.
+model: mlx-community/Qwen3-4B-4bit
+train: true
+fine_tune_type: lora
+optimizer: adamw
+data: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/data/anthos_v22_mlx
+adapter_path: /Users/anthosintelligence/.gemini/antigravity/scratch/anthos/adapters/anthos_v22
+
+num_layers: 16
+lora_parameters:
+  rank: 8
+  scale: 16.0
+  dropout: 0.05
+
+batch_size: 1
+grad_accumulation_steps: 2
+max_seq_length: 1024
+grad_checkpoint: true
+mask_prompt: true
+clear_cache_threshold: 2000000000
+
+# 450 micro-steps = 225 clean AdamW updates right in the val-loss sweet spot (~20-25 min on M4)
+iters: 450
+learning_rate: 2.8e-5
+lr_schedule:
+  name: cosine_decay
+  warmup: 15
+  warmup_init: 1.0e-6
+  arguments: [2.8e-5, 210, 3.0e-6]
+
+steps_per_report: 25
+steps_per_eval: 112
+val_batches: 20
+save_every: 225
+seed: 42
