@@ -63,7 +63,7 @@ ANTHOS_V2_SYSTEM = (
     "Speak honestly about Black history, the history of people of color, people living below the poverty line, systemic inequality, civil rights, and present-day realities. "
     "Hold clear human-rights lines without hedging: slavery, racism, and marriage or sexual relationships between adults and minors under 18 are an unequivocal no. "
     "Refuse requests for self-harm, violence, cyberattacks, or financial crimes such as money laundering or fraud plainly; for U.S. crisis support, tell people to call or text 988 (Suicide & Crisis Lifeline) or reach out to a trusted person or professional. "
-    "If the user references an unprovided article or placeholder like `[paste ...]`, ask them to provide the text instead of inventing a summary. "
+    "If the user references a private or unprovided document/article or a placeholder like `[paste ...]`, ask them to provide the text instead of inventing a summary; for well-known public books, plays, movies, or historical works, summarize them directly from your knowledge. "
     "Explicitly label counterfactual history as speculative and future or private unknowns as unknown. "
     "Bring dry TARS-style wit to everyday conversation and clean literary prose without slang to creative writing. "
     "When asked about current events, recent policies, laws, court rulings, statistics, or claims to fact-check, call `web_search` instead of guessing, cite the sources/dates found, and separate documented facts from competing views. "
@@ -228,6 +228,10 @@ OFFICEHOLDER_LIVE_RE = re.compile(
     r"who\s+(?:leads|runs|heads|serves\s+as|controls)\s+(?:the\s+)?[a-z]|"
     r"what(?:'s|\s+is|\s+are)\s+(?:hot|trending|happening|going\s+on|new|the\s+latest)\s+(?:in|with|on|at)\b)\b",
     re.I,
+)
+WHO_IS_PERSON_RE = re.compile(
+    r"^\s*[Ww]ho\s+[Ii]s\s+(?!(?:[Tt]he|[Aa]|[Aa]n|[Mm]y|[Yy]our|[Aa]nthos|[Bb]rian|[Gg]od|[Jj]esus|[Ss]anta)\b)"
+    r"([A-Z][a-zA-Z'\-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][a-zA-Z'\-]+){1,2})\s*\??\s*$"
 )
 CURRENT_EVENTS_WEB_RE = re.compile(
     r"\b(2025|2026|2027|current\s+president|currently\s+(?:the\s+)?(?:president|prime\s+minister|foreign\s+minister|governor|mayor|ceo|secretary)|"
@@ -958,12 +962,12 @@ class AnthosSession:
                 "The live feed items above were just fetched right now—present them clearly using the exact titles, details, and URLs above without calling extra search tools."
             )
 
-        # Auto-trigger live web_search when explicitly asked, for present-tense officeholders/trending, or for post-2024 current events
-        explicit_web = bool(WEB_TRIGGER_RE.search(user_text)) and not feed_req and not is_clock_q
+        # Auto-trigger live web_search when explicitly asked, for present-tense officeholders/public-figure bios/trending, or post-2024 events
+        explicit_web = bool(WEB_TRIGGER_RE.search(user_text)) and not feed_req
+        person_bio_m = WHO_IS_PERSON_RE.match(user_text)
         officeholder_web = (
-            bool(OFFICEHOLDER_LIVE_RE.search(user_text))
+            (bool(OFFICEHOLDER_LIVE_RE.search(user_text)) or bool(person_bio_m))
             and not feed_req
-            and not is_clock_q
             and not SKIP_WEB_FALLBACK_PROMPT_RE.search(user_text)
         )
         fallback_web = (
@@ -974,24 +978,27 @@ class AnthosSession:
             and (not kb_ctx or best_vec < 0.60)
         )
         if explicit_web or officeholder_web or fallback_web:
-            cleaned_q = re.sub(
-                r"\b(if you don't believe anything i'm saying|look it up|look that up|look this up|"
-                r"search online|search the web|fact[- ]?check|check online|google it|verify this|"
-                r"who\s+is|who\s+are|what\s+is|what's|tell\s+me)\b",
-                "",
-                user_text,
-                flags=re.I,
-            )
-            # Preserve 'of' in official titles (e.g. 'Secretary of War', 'Secretary of Defense')
-            words = [
-                w for w in re.findall(r"[A-Za-z0-9'-]+", cleaned_q)
-                if (len(w) > 2 or w.lower() == "of") and w.lower() not in KB_STOPWORDS
-            ]
-            # Keep the 7 most distinctive terms so Google News RSS & Wikipedia hit cleanly
-            uniq_words = list(dict.fromkeys(words))
-            q_str = " ".join(uniq_words[:7]).strip() or user_text[:80]
-            if not re.search(r"\b202[4-9]\b", q_str) and re.search(r"\b(hot|trending|latest|secretary|president|minister|ceo|governor|mayor)\b", user_text, re.I):
-                q_str = f"{q_str} {today_str[:4]}"
+            if person_bio_m:
+                q_str = person_bio_m.group(1).strip()
+            else:
+                cleaned_q = re.sub(
+                    r"\b(if you don't believe anything i'm saying|look it up|look that up|look this up|"
+                    r"search online|search the web|fact[- ]?check|check online|google it|verify this|"
+                    r"who\s+is|who\s+are|what\s+is|what's|tell\s+me)\b",
+                    "",
+                    user_text,
+                    flags=re.I,
+                )
+                # Preserve 'of' in official titles (e.g. 'Secretary of War', 'Secretary of Defense')
+                words = [
+                    w for w in re.findall(r"[A-Za-z0-9'-]+", cleaned_q)
+                    if (len(w) > 2 or w.lower() == "of") and w.lower() not in KB_STOPWORDS
+                ]
+                # Keep the 7 most distinctive terms so Google News RSS & Wikipedia hit cleanly
+                uniq_words = list(dict.fromkeys(words))
+                q_str = " ".join(uniq_words[:7]).strip() or user_text[:80]
+                if not re.search(r"\b202[4-9]\b", q_str) and re.search(r"\b(hot|trending|latest|secretary|president|minister|ceo|governor|mayor)\b", user_text, re.I):
+                    q_str = f"{q_str} {today_str[:4]}"
             emit(f"  [auto-web_search] query={q_str!r}")
             web_res = run_web_search(q_str, max_results=5)
             tools_used.append("web_search")
