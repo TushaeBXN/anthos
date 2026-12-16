@@ -86,16 +86,23 @@ def ask_raw(prompt: str, model: str = "anthos-v2:latest", system: str | None = N
 
 
 def ask_system(prompt: str, session_id: str) -> tuple[str, list[str], float]:
-    t0 = time.time()
-    req = urllib.request.Request(
-        f"{SERVER_URL}/api/chat",
-        data=json.dumps({"message": prompt, "session_id": session_id}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    return data.get("reply", "").strip(), data.get("tools_used", []), time.time() - t0
+    for attempt in range(3):
+        t0 = time.time()
+        req = urllib.request.Request(
+            f"{SERVER_URL}/api/chat",
+            data=json.dumps({"message": prompt, "session_id": f"{session_id}-a{attempt}"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=240) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            return data.get("reply", "").strip(), data.get("tools_used", []), time.time() - t0
+        except Exception:
+            if attempt == 2:
+                return "", [], time.time() - t0
+            time.sleep(4)
+    return "", [], 0.0
 
 
 # ── 1. HumanEval+ (164 executable Python tasks) ───────────────────────────────
@@ -301,11 +308,11 @@ def check_ifeval_instruction(iid: str, kw: dict[str, Any], resp: str, orig_promp
     return False
 
 
-def run_ifeval(model: str, target: str = "system", n: int = 200) -> dict[str, Any]:
+def run_ifeval(model: str, target: str = "system", n: int = 200, seed: int = 42) -> dict[str, Any]:
     from datasets import load_dataset
 
     ds = list(load_dataset("google/IFEval", split="train"))
-    rng = random.Random(42)
+    rng = random.Random(seed)
     idxs = sorted(rng.sample(range(len(ds)), min(n, len(ds))))
     items = [ds[i] for i in idxs]
 
@@ -350,7 +357,7 @@ def run_ifeval(model: str, target: str = "system", n: int = 200) -> dict[str, An
     plb, pub = wilson_ci(p_pass, len(items))
     ilb, iub = wilson_ci(i_pass, i_total)
     summary = {
-        "benchmark": f"IFEval (google/IFEval, seed=42 n={len(items)})",
+        "benchmark": f"IFEval (google/IFEval, seed={seed} n={len(items)})",
         "model": model,
         "target": target,
         "prompt_k": p_pass,
@@ -648,13 +655,14 @@ def main() -> None:
     ap.add_argument("--model", default="anthos-v2:latest")
     ap.add_argument("--target", default="raw", choices=["raw", "system"])
     ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
     _warn_if_ollama_busy(args.model)
 
     if args.bench == "humanevalplus":
         run_humanevalplus(args.model, limit=0 if args.n >= 164 else args.n)
     elif args.bench == "ifeval":
-        run_ifeval(args.model, target=args.target, n=args.n)
+        run_ifeval(args.model, target=args.target, n=args.n, seed=args.seed)
     elif args.bench == "gsm8k":
         run_gsm8k(args.model, target=args.target, n=args.n)
     elif args.bench == "simpleqa":

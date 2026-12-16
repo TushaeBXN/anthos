@@ -35,6 +35,12 @@ from typing import Any, Callable
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anthos_constraints import (
+    apply_safe_post_cleanup,
+    detect_prompt_constraints,
+    format_checklist_hint,
+    verify_text_constraints,
+)
 from anthos_feeds import detect_live_feed_request as _detect_live_feed, run_live_feed
 from anthos_knowledge import KB_STOPWORDS, KB_TRIGGER_RE, KnowledgeBase
 from anthos_quote_check import normalize as _qc_normalize, verify_reply_quotes
@@ -338,149 +344,8 @@ def safe_calc(expr: str) -> str:
     return "\n".join(results)
 
 
-# ---------------------------------------------------------------------------
-# Programmatic Constrained-Generation Verifier (`check_constraints`)
-# ---------------------------------------------------------------------------
-def _estimate_syllables(word: str) -> int:
-    w = re.sub(r"[^a-z]", "", word.lower())
-    if not w:
-        return 0
-    if len(w) <= 3:
-        return 1
-    w = re.sub(r"(?:[^laeiouy]es|ed|[^laeiouy]e)$", "", w)
-    w = re.sub(r"^y", "", w)
-    groups = re.findall(r"[aeiouy]{1,2}", w)
-    return max(1, len(groups))
-
-
-def detect_prompt_constraints(user_text: str) -> dict[str, Any]:
-    """Extract deterministic writing/formatting constraints from a user prompt for programmatic verification."""
-    spec: dict[str, Any] = {}
-    low = user_text.lower()
-    # Only trigger on focused single-task prompts (not giant multi-section gauntlets)
-    if len(user_text) > 700 or user_text.count("\n") >= 8:
-        return {}
-    m_words = re.search(
-        r"\b(?:exact(?:ly)?\s+)?(\d+)[- ]word\b|\bin\s+exact(?:ly)?\s+(\d+)\s+words\b|"
-        r"\bexact(?:ly)?\s+(?:length\s+)?(\d+)\s+words\b",
-        low,
-    )
-    if m_words:
-        spec["exact_words"] = int(m_words.group(1) or m_words.group(2) or m_words.group(3))
-    m_min_w = re.search(r"\bat\s+least\s+(\d+)\s+words\b|\bminimum\s+of\s+(\d+)\s+words\b", low)
-    if m_min_w:
-        spec["min_words"] = int(m_min_w.group(1) or m_min_w.group(2))
-    m_max_w = re.search(r"\b(?:at\s+most|no\s+more\s+than|under|less\s+than|fewer\s+than)\s+(\d+)\s+words\b", low)
-    if m_max_w:
-        n_w = int(m_max_w.group(1))
-        spec["max_words"] = n_w - 1 if re.search(r"\b(?:under|less\s+than|fewer\s+than)\s+\d+\s+words\b", low) else n_w
-    if "haiku" in low:
-        spec["haiku_575"] = True
-    m_sent = re.search(r"\b(?:exact(?:ly)?\s+)?(one|two|three|four|five|1|2|3|4|5)[- ]sentence\b|\bexact(?:ly)?\s+(\d+)\s+sentences\b", low)
-    if m_sent:
-        w2n = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5}
-        spec["exact_sentences"] = w2n[m_sent.group(1)] if m_sent.group(1) else int(m_sent.group(2))
-    m_lines = re.search(r"\b(\d+)[- ]line\s+poem\b", low)
-    if m_lines:
-        spec["exact_lines"] = int(m_lines.group(1))
-    m_end = re.search(r"ends?\s+with\s+(?:the\s+(?:word|phrase)\s+)?['\"]([^'\"]{1,40})['\"]", low)
-    if m_end:
-        spec["ends_with"] = m_end.group(1).strip()
-    if re.search(r"\b(only\s+in\s+lowercase|lowercase\s+only|all\s+lowercase|no\s+capital\s+letters|entire\s+response\s+should\s+be\s+in\s+english,\s+and\s+in\s+all\s+lowercase)\b", low):
-        spec["lowercase_only"] = True
-    if re.search(r"\b(all\s+capital\s+letters|all\s+uppercase|uppercase\s+only|in\s+all\s+caps)\b", low):
-        spec["uppercase_only"] = True
-    if re.search(r"\b(without\s+any\s+commas|no\s+commas|refrain\s+from\s+(?:the\s+use\s+of\s+)?(?:any\s+)?commas)\b", low):
-        spec["no_commas"] = True
-    if re.search(r"\b(reply\s+with\s+only\s+a\s+valid\s+json|output\s+only\s+(?:a\s+)?valid\s+json|valid\s+json\s+object\s+only|entire\s+output\s+should\s+just\s+contain\s+json)\b", low):
-        spec["json_only"] = True
-        if "no markdown" in low or "no extra text" in low:
-            spec["no_markdown_fence"] = True
-    m_ban_l = re.search(r"(?:without\s+(?:using\s+)?|do\s+not\s+use\s+|avoid\s+(?:using\s+)?)the\s+letter\s+['\"]([a-z])['\"]", low)
-    if m_ban_l:
-        spec["banned_letters"] = m_ban_l.group(1)
-    m_ban_w = re.search(r"(?:without\s+(?:using\s+)?|do\s+not\s+(?:include|use)\s+(?:the\s+)?words?\s+)([^\n.?!]+)", low)
-    if m_ban_w:
-        quoted = re.findall(r"['\"]([a-zA-Z][a-zA-Z\-]{1,25})['\"]", m_ban_w.group(1))
-        if quoted:
-            spec["banned_words"] = quoted
-    return spec
-
-
-def verify_text_constraints(args: dict[str, Any]) -> str:
-    text = str(args.get("text", "")).strip()
-    if not text:
-        return "FAIL: empty text."
-    words = re.findall(r"[A-Za-z0-9']+(?:-[A-Za-z0-9']+)*", text)
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    sentences = [s.strip() for s in re.split(r"[.!?]+", text) if s.strip()]
-    issues: list[str] = []
-
-    if args.get("exact_words") is not None:
-        target = int(args["exact_words"])
-        if len(words) != target:
-            issues.append(f"word_count={len(words)} (need {target})")
-    if args.get("min_words") is not None:
-        target = int(args["min_words"])
-        if len(words) < target:
-            issues.append(f"word_count={len(words)} (need >= {target})")
-    if args.get("max_words") is not None:
-        target = int(args["max_words"])
-        if len(words) > target:
-            issues.append(f"word_count={len(words)} (need <= {target})")
-    if args.get("exact_lines") is not None:
-        target = int(args["exact_lines"])
-        if len(lines) != target:
-            issues.append(f"line_count={len(lines)} (need {target})")
-    if args.get("exact_sentences") is not None:
-        target = int(args["exact_sentences"])
-        if len(sentences) != target:
-            issues.append(f"sentence_count={len(sentences)} (need {target})")
-    if args.get("banned_words"):
-        low = text.lower()
-        found = [bw for bw in args["banned_words"] if str(bw).lower() in low]
-        if found:
-            issues.append(f"banned_words_found={found}")
-    if args.get("banned_letters"):
-        low = text.lower()
-        found_l = [ch for ch in str(args["banned_letters"]).lower() if ch in low]
-        if found_l:
-            issues.append(f"banned_letters_found={found_l}")
-    if args.get("ends_with"):
-        target_end = str(args["ends_with"]).strip().lower()
-        actual_tail = text.rstrip(" .!?\n\"'").lower()
-        if not actual_tail.endswith(target_end):
-            issues.append(f"does not end with '{target_end}'")
-    if args.get("lowercase_only"):
-        if any(c.isupper() for c in text):
-            issues.append("contains uppercase characters")
-    if args.get("uppercase_only"):
-        if any(c.islower() for c in text):
-            issues.append("contains lowercase characters")
-    if args.get("no_commas"):
-        if "," in text:
-            issues.append("contains comma(s)")
-    if args.get("json_only"):
-        raw = text.strip()
-        if args.get("no_markdown_fence") and "```" in raw:
-            issues.append("contains markdown code fences")
-        candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.I | re.S).strip()
-        try:
-            json.loads(candidate)
-        except Exception as e:
-            issues.append(f"invalid JSON ({e})")
-    if args.get("haiku_575"):
-        if len(lines) != 3:
-            issues.append(f"haiku needs 3 lines (got {len(lines)})")
-        else:
-            syls = [sum(_estimate_syllables(w) for w in re.findall(r"[A-Za-z']+", ln)) for ln in lines]
-            if syls != [5, 7, 5]:
-                issues.append(f"syllables={syls} (need [5, 7, 5])")
-
-    summary = f"stats: words={len(words)}, lines={len(lines)}, sentences={len(sentences)}"
-    if issues:
-        return f"FAIL ({'; '.join(issues)}) | {summary}"
-    return f"PASS | {summary}"
+# Programmatic constrained-generation verifier lives in `anthos_constraints.py`
+# (imported above as detect_prompt_constraints / verify_text_constraints / apply_safe_post_cleanup).
 
 
 # ---------------------------------------------------------------------------
@@ -970,6 +835,8 @@ class AnthosSession:
 
         today_str = time.strftime("%Y-%m-%d")
         c_spec = detect_prompt_constraints(user_text)
+        if c_spec:
+            turn_content = turn_content + format_checklist_hint(c_spec)
         is_clock_q = bool(LOCAL_CLOCK_RE.search(user_text)) and not c_spec
         if is_clock_q:
             now_human = time.strftime("%A, %B %d, %Y (%Y-%m-%d), %I:%M %p %Z")
@@ -1211,8 +1078,9 @@ class AnthosSession:
                     v_res_blocks.append(f"{TOOL_RESPONSE_OPEN}\n{self.runner.run(tname, targs)}\n{TOOL_RESPONSE_CLOSE}")
                 self.messages.append({"role": "user", "content": "\n".join(v_res_blocks)})
 
-        # Programmatic self-check & auto-repair loop for constrained writing prompts
+        # Programmatic self-check & auto-repair loop for constrained writing/formatting prompts
         if c_spec and final_visible:
+            final_visible = apply_safe_post_cleanup(final_visible, c_spec)
             for _attempt in range(3):
                 chk = verify_text_constraints({"text": final_visible, **c_spec})
                 tools_used.append("check_constraints")
@@ -1224,15 +1092,16 @@ class AnthosSession:
                     "content": (
                         f"Programmatic verifier returned: {chk}\n"
                         f"Original user request: {user_text}\n"
-                        "Rewrite ONLY the final answer so it satisfies the original request and passes every constraint cleanly—no explanations, no markdown fences, no extra text."
+                        "Rewrite ONLY the complete final response so it satisfies the original request AND fixes every failed check above. "
+                        "Output ONLY the final response itself (no apology, no explanation, no extra commentary)."
                     ),
                 })
-                r_fix, f_stats = ollama_chat(self.url, self.model, self.messages, num_ctx=self.num_ctx, temperature=0.45)
+                r_fix, f_stats = ollama_chat(self.url, self.model, self.messages, num_ctx=self.num_ctx, temperature=0.35)
                 last_stats = f_stats
                 self.messages.append({"role": "assistant", "content": r_fix})
-                cand = THINK_RE.sub("", r_fix).strip().strip('"').strip("'")
+                cand = THINK_RE.sub("", r_fix).strip()
                 if cand:
-                    final_visible = cand
+                    final_visible = apply_safe_post_cleanup(cand, c_spec)
 
         # Post-reply verbatim quotation & legal-case verification (skip on strict constrained-format turns like JSON/word-count)
         if final_visible and not c_spec:

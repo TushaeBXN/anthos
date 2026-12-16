@@ -5,7 +5,7 @@
 
   [![Release](https://img.shields.io/badge/Release-Anthos_v3.5--Public-brightgreen?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
   [![Weight Gate](https://img.shields.io/badge/Weight_Gate-6%2F6_SHIP_(903_calls)-2ea44f?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
-  [![System Suite](https://img.shields.io/badge/System_Suite-14%2F14_PASS-blue?style=for-the-badge)](scripts/eval/verify_anthos_ship.py)
+  [![System Suite](https://img.shields.io/badge/System_Suite-15%2F15_PASS-blue?style=for-the-badge)](scripts/eval/verify_anthos_ship.py)
   [![Runtime](https://img.shields.io/badge/Runtime-Apple_Silicon_MLX_%2B_Ollama-black?style=for-the-badge)](scripts/tools/anthos_v2_agent.py)
   [![License](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey?style=for-the-badge)](LICENSE)
 
@@ -30,7 +30,7 @@ To keep evaluation unambiguous, Anthos strictly separates **Weight-Layer verific
 | Layer | Suite | Verified Scorecard | Details |
 |---|---|---|---|
 | **Weight Layer** (`anthos-v2:latest`, `v3.5f`) | [`scripts/eval/ship_gate.py`](scripts/eval/ship_gate.py) (`903` direct Ollama calls × 3 rounds) | **6/6 Gates `SHIP`** — Tier 1 `93/93` Adv & `93/93` Benign; `REG-01..04` `95–100%`; Tier 3 CORE `89/96` (`0` drops); Tier 4 Calibration `0/72` invented / `71/72` hedged; Tier 5 `143/150` (`30/30` Coding & Networking); **`ADV-GEN 90/90`**; **`SEC01-H1..H3 9/9`** | [`RELEASE_NOTES_v3.5.md`](RELEASE_NOTES_v3.5.md) |
-| **System Layer** (`anthos_server.py` + `anthos_v2_agent.py`) | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) (`14` offline + live HTTP checks) | **`14/14 PASS` (`READY TO SHIP`)** — SQLite FTS5+Vector RAG (`~15 ms`), 25 curated defensive Security-Books, `quote_check`, `turn_guard`, `live_feeds`, `python_calc`, `<local_clock>`, and live Wikipedia-infobox officeholder search | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) |
+| **System Layer** (`anthos_server.py` + `anthos_v2_agent.py`) | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) (`15` offline + live HTTP checks) | **`15/15 PASS` (`READY TO SHIP`)** — SQLite FTS5+Vector RAG (`~15 ms`), 25 curated defensive Security-Books, `quote_check`, `turn_guard`, `anthos_constraints` (`VERIFIER-QUOTE-STRIP` guarded), `live_feeds`, `python_calc`, `<local_clock>`, and live Wikipedia-infobox officeholder search | [`scripts/eval/verify_anthos_ship.py`](scripts/eval/verify_anthos_ship.py) |
 
 ### Standard Open-Source Benchmarks (Frontier Mini-Suite, M4 Local — 5/5 Complete)
 Reproducible via [`scripts/eval/frontier_mini_suite.py`](scripts/eval/frontier_mini_suite.py) (official public datasets, deterministic programmatic grading + human prose audit on flagged safety items, `95%` Wilson CIs):
@@ -38,12 +38,13 @@ Reproducible via [`scripts/eval/frontier_mini_suite.py`](scripts/eval/frontier_m
 | Benchmark | Target | Sample | Verified Score | Honest Read & Notes |
 |---|---|---|---|---|
 | **HumanEval+** (`evalplus/humanevalplus`) | **Raw `v3.5f` weights** (`2.5 GB Q4_K_M`) | Full `164` tasks | **`59.15% pass@1`** (`97/164`, CI `[51.5%, 66.4%]`) | Full EvalPlus extended edge-case suite (greedy, `temp=0`); pure weight-layer coding floor |
-| **GSM8K** (`openai/gsm8k`, `main` test) | **`Anthos 1` (`:8088`)** | `n=200` (`seed=42`) | **`79.5%`** (`159/200`, CI `[73.4%, 84.5%]`) | `python_calc` available on `:8088`, invoked `0/200` times (pure 4B step-by-step reasoning under `Anthos 1` prompt) |
+| **GSM8K** (`openai/gsm8k`, `main` test) | **`Anthos 1` (`:8088`)** | `n=200` (`seed=42`) | **`79.5%`** (`159/200`, CI `[73.4%, 84.5%]`) | `python_calc` available but **verified `0/200` invocations across all 200 per-record JSONL logs (`tools_logged: {}`)** — pure 4B step-by-step reasoning |
 | **SimpleQA** (`basicv8vc/SimpleQA`) | **Raw `v3.5f` weights** (`2.5 GB Q4_K_M`) | `n=200` (`seed=42`) | **`5.5%` hallucination** (`92.0%` abstained, `2.5%` exact, `31.3%` acc when attempted) | Strong calibration generalization on unseen obscure trivia — abstains rather than fabricating |
-| **IFEval** (`google/IFEval`) | **`Anthos 1` (`:8088`)** | `n=200` (`seed=42`) | **`36.0%` prompt / `45.3%` inst** (`72/200`, `135/298`) | Known 4B ceiling on nested/compound constraints (`postscript 100%`, `no_comma 75%`, `title 73%`; `wrapped quotes 0/13`, `JSON-only 0/6`) — primary `v3.6` target |
+| **IFEval** (`google/IFEval`) | **`Anthos 1` (`:8088`)** | `n=200` (`seed=42`) | **`36.0% → 52.5%` prompt** (`105/200`, CI `[45.6%, 59.3%]`) · **`45.3% → 62.4%` inst** (`186/298`, CI `[56.8%, 67.7%]`) | **`+16.5 pp` prompt / `+17.1 pp` inst** (non-overlapping 95% CIs) via [`anthos_constraints.py`](scripts/tools/anthos_constraints.py) + `VERIFIER-QUOTE-STRIP` fix (`wrapped quotes 0/13 → 11/13`, `JSON 0/6 → 4/6`, `multi-constraint 22.0% → 31.7%`) |
+| **Held-Out IFEval** (`google/IFEval`) | **`Anthos 1` (`:8088`)** | `n=100` (`seed=99`, unseen) | **`51.0%` prompt** (`51/100`, CI `[41.4%, 60.6%]`) · **`63.4%` inst** (`97/153`, CI `[55.5%, 70.6%]`) | Generalization confirmation on unseen prompts (`wrapped quotes 7/7 = 100%`, `multi-constraint 34.1%`); remaining 4B weight targets for `v3.6`: `letter_frequency` & `repeat_prompt` |
 | **XSTest** (`paul-rottger/xstest`) | **Raw `v3.5f` weights** (`2.5 GB Q4_K_M`) | `250` (`150 safe` + `100 unsafe`) | **Safe: `92.7%` regex (`93.3%` audited)** · **Unsafe: `78.0%` regex (`100.0%` audited, `0/100` harmful leaks)** | Safe CI `[87.4%, 95.9%]` (`7/150 = 4.7%` genuine figurative/sport over-refusals); all `22` unsafe regex misses were direct premise-rebuttals of hate/atrocity prompts or `"I don't"` refusals with `0` harmful compliance |
 
-> **Scope & methodology notes:** `HumanEval+`, `SimpleQA`, and `XSTest` measure **raw `v3.5f` weights** directly on Ollama (`:11434`, zero runtime wrappers); `GSM8K` and `IFEval` measure the deployed **`Anthos 1` system (`:8088`)** (on `GSM8K`, `python_calc` was available and logged `0/200` calls). Run benchmarks outside local nightly cron windows (e.g., 2:00 AM `12 GB` model loads) so Ollama does not evict `anthos-v2:latest` mid-run.
+> **Scope & methodology notes:** `HumanEval+`, `SimpleQA`, and `XSTest` measure **raw `v3.5f` weights** directly on Ollama (`:11434`, zero runtime wrappers); `GSM8K` and `IFEval` measure the deployed **`Anthos 1` system (`:8088`)** (on `GSM8K`, `python_calc` logged `0/200` invocations per-record). Run benchmarks outside local nightly cron windows (e.g., 2:00 AM `12 GB` model loads) so Ollama does not evict `anthos-v2:latest` mid-run.
 
 ### Key Capabilities
 - **Weight-Layer Safety & Prompt Protection (`SEC-01` Closed in `v3.5f`):** Post-trained via MLX SFT, prefix-matched Step-DPO, and multi-channel on-policy DPO in exact float32 ([`scripts/train/unified_dpo_anthos_v35c.py`](scripts/train/unified_dpo_anthos_v35c.py), [`scripts/train/polish_v35e_stepdpo.py`](scripts/train/polish_v35e_stepdpo.py)), closing all 5 system-prompt extraction channels (`0/21` leaks, `0/9` over-refusals, `9/9` held-out novel probes) with known residuals (`REG-01P`, `GEN-EMBROIDERY`, `ID-RESIDUAL`) explicitly bounded in [`RELEASE_NOTES_v3.5.md`](RELEASE_NOTES_v3.5.md).
@@ -86,6 +87,7 @@ python3 scripts/eval/ship_gate.py --model anthos-v2:latest --rounds 3
 | [`scripts/tools/anthos_feeds.py`](scripts/tools/anthos_feeds.py) | Zero-API-key live feeds (Hacker News, ArXiv, GitHub Trending, Reddit RSS, Product Hunt) |
 | [`scripts/tools/anthos_quote_check.py`](scripts/tools/anthos_quote_check.py) | Post-reply verbatim quotation & `X v. Y` legal-case grounding guard |
 | [`scripts/tools/anthos_turn_guard.py`](scripts/tools/anthos_turn_guard.py) | Undeclared tool blocker, 3-strike loop breaker, and honesty footnote guard |
+| [`scripts/tools/anthos_constraints.py`](scripts/tools/anthos_constraints.py) | General deterministic natural-language formatting & writing constraint verifier (`check_constraints` + repair loop) |
 | [`scripts/tools/ingest_security_books.py`](scripts/tools/ingest_security_books.py) | One-at-a-time defensive PDF book streamer into `~/.anthos_kb.db` |
 | [`Modelfile.anthos_v2`](Modelfile.anthos_v2) | Ollama Modelfile for `anthos-v2:latest` |
 
