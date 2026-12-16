@@ -11,6 +11,7 @@
 
   <p>
     <a href="#current-release-anthos-1-v35f-weights--verification-stack"><strong>Current Release (Anthos 1)</strong></a> ·
+    <a href="MODEL_CARD.md"><strong>Model Card</strong></a> ·
     <a href="#quick-start"><strong>Quick Start</strong></a> ·
     <a href="RELEASE_NOTES_v3.5.md"><strong>Release Notes</strong></a> ·
     <a href="PUBLIC_SHIP_CRITERIA.md"><strong>Ship Criteria</strong></a> ·
@@ -94,6 +95,7 @@ python3 scripts/eval/ship_gate.py --model anthos-v2:latest --rounds 3
 ### Release Notes, Evaluation Gates & Training (`v2.x → v3.5`)
 | Path | Purpose |
 |---|---|
+| [`MODEL_CARD.md`](MODEL_CARD.md) | Standardized Model Card (Hugging Face YAML metadata, provenance, 5/5 Frontier Mini-Suite, residuals, usage) |
 | [`RELEASE_NOTES_v3.5.md`](RELEASE_NOTES_v3.5.md) | `Anthos v3.5-Public` scorecard, weight-vs-system boundary, MLX float32 continuation findings & rollback map |
 | [`RELEASE_NOTES_v3.4.md`](RELEASE_NOTES_v3.4.md) | Prior `v3.4-StepDPO` local-only release notes |
 | [`PUBLIC_SHIP_CRITERIA.md`](PUBLIC_SHIP_CRITERIA.md) | Pre-registered 5-tier + `ADV-GEN` public deployment ship thresholds |
