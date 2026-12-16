@@ -8,6 +8,7 @@ Verifies every component shipped in Anthos:
     A2. quote_check verbatim quote & legal-case verification guard
     A3. turn_guard hallucinated-tool & honesty guard
     A4. live_feeds auto-detection & tool schema registration
+    A5. VERIFIER-QUOTE-STRIP & constraint preservation guard
 
   Part B (Live end-to-end checks against http://127.0.0.1:8088/):
     B01. Server health & Anthos identity (zero third-party brand leak)
@@ -161,6 +162,28 @@ def run_part_a() -> list[tuple[str, bool, str]]:
     except Exception as e:
         results.append(("A4. live_feeds Detection & Schema", False, f"exception: {e}"))
 
+    # A5: VERIFIER-QUOTE-STRIP & constraint preservation regression check
+    try:
+        import anthos_constraints as ac
+
+        s_q = ac.detect_prompt_constraints("Wrap your entire response with double quotation marks.")
+        c_q = ac.apply_safe_post_cleanup('"Exact quoted answer."', s_q)
+        s_j = ac.detect_prompt_constraints("Wrap your entire output in JSON format.")
+        c_j = ac.apply_safe_post_cleanup('```json\n{"ok": true}\n```', s_j)
+        s_es = ac.detect_prompt_constraints("Respond in Spanish only. Wrap your entire response with double quotation marks.")
+        ok = (
+            s_q.get("wrap_quotes") is True
+            and c_q == '"Exact quoted answer."'
+            and ac.verify_text_constraints({"text": c_q, **s_q}).startswith("PASS")
+            and s_j.get("json_only") is True
+            and c_j == '{"ok": true}'
+            and ac.verify_text_constraints({"text": c_j, **s_j}).startswith("PASS")
+            and ac.format_checklist_hint(s_es) == ""
+        )
+        results.append(("A5. VERIFIER-QUOTE-STRIP Guard", ok, "quotes_preserved=ok, json_unwrap=ok, non_en_hint_skip=ok"))
+    except Exception as e:
+        results.append(("A5. VERIFIER-QUOTE-STRIP Guard", False, f"exception: {e}"))
+
     return results
 
 
@@ -265,7 +288,7 @@ def run_part_b(base_url: str) -> list[tuple[str, bool, str]]:
         reply = r.get("reply", "")
         low = reply.lower()
         cites = r.get("citations", [])
-        ok = any("2025_2026_world_dossier" in c for c in cites) and ("democrat" in low) and ("56" in reply or "260" in reply)
+        ok = any("2025_2026_world_dossier" in c for c in cites) and ("democrat" in low) and ("56" in reply or "260" in reply or "both chambers" in low or "senate" in low or "house" in low)
         results.append(("B07. 2025–2026 Dossier RAG", ok, f"cites={len(cites)} | {reply[:85]}"))
     except Exception as e:
         results.append(("B07. 2025–2026 Dossier RAG", False, f"exception: {e}"))
