@@ -1,8 +1,10 @@
 <div align="center">
+  <img src="assets/anthos-logo.jpg" alt="Anthos — Think in Streams" width="260" style="border-radius:12px;" />
   <h1>Anthos</h1>
   <p><strong>A verification-first local AI stack.</strong></p>
   <p><em>Anthos 1 — First Public System Release (<code>v3.5f</code> weights + verification stack) · Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> (Anthos Intelligence) · 2026</em></p>
 
+  [![Hugging Face](https://img.shields.io/badge/Hugging_Face-TushaeBXN%2Fanthos--1-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/TushaeBXN/anthos-1)
   [![Release](https://img.shields.io/badge/Release-Anthos_v3.5--Public-brightgreen?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
   [![Weight Gate](https://img.shields.io/badge/Weight_Gate-6%2F6_SHIP_(903_calls)-2ea44f?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
   [![System Suite](https://img.shields.io/badge/System_Suite-15%2F15_PASS-blue?style=for-the-badge)](scripts/eval/verify_anthos_ship.py)

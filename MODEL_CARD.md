@@ -87,6 +87,10 @@ model-index:
 
 # Model Card: Anthos 1 (`v3.5f` Weights + Verification-First Local AI Stack)
 
+<div align="center">
+  <img src="anthos-logo.jpg" alt="Anthos — Think in Streams" width="260" />
+</div>
+
 **Developer:** Brian Tushae Thomas (Anthos Intelligence)  
 **Release Date:** 2026-12-15  
 **System Release:** **Anthos 1** (First Public System Release)  
