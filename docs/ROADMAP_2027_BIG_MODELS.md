@@ -1,0 +1,42 @@
+# Anthos 2027 Roadmap — Vision-Native & Flagship Models
+
+**Last Updated:** 2026-12-19  
+**Current Shipped Baseline:** **Anthos 1 (`v3.5f`, 4B Q4_K_M)** — live on [Hugging Face (`TushaeBXN/anthos-1`)](https://huggingface.co/TushaeBXN/anthos-1) and [GitHub (`TushaeBXN/anthos`)](https://github.com/TushaeBXN/anthos).
+
+---
+
+## Release Cadence
+
+| Target Month | Release | Base Architecture | Compute / Deployment |
+|---|---|---|---|
+| **January 2027** | **Anthos 1.5 (`8B-VL`)** | `Qwen3-VL-8B` / `Qwen2.5-VL-7B` (vision-native, Apache-2.0) | Trains via Unsloth 4-bit QLoRA on Google Colab; runs locally on 16 GB Apple M4 (`~5.5 GB Q4_K_M`) |
+| **February 2027** | **Anthos 2 Pro (`30B-A3B-VL`)** | [`Qwen/Qwen3-VL-30B-A3B-Instruct`](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct) (31B total / 3B active MoE, 256K native context, Apache-2.0) | Trains via 4-bit QLoRA on rented A100/H100 80 GB; fast MoE inference (~3B active) |
+
+---
+
+## Target Capabilities & Benchmark Parity (`Qwen3-VL-30B-A3B-Instruct`)
+
+**Golden Ship Rule:** Benchmark the untouched newest base first on `ship_gate.py` + `frontier_mini_suite.py` + multimodal probes. Only ship Anthos 2 Pro once it **matches or beats** the untouched base across all axes with zero regressions:
+1. **Visual Agent & GUI Navigation (OS World):** Desktop/mobile screen understanding, icon/button recognition, tool calling.
+2. **2D & 3D Spatial Grounding:** Object localization, depth, and occlusion reasoning.
+3. **Long-Context & Video Understanding:** 256K native context + timestamped video recall.
+4. **Visual Coding & 32-Language OCR:** Screenshot/mockup → HTML/CSS/JS + noisy/tilted document OCR.
+5. **Pure-Text & STEM Parity:** Coding (`HumanEval+`), Math (`GSM8K`), Calibration (`SimpleQA`), Instruction Following (`IFEval`), and Carry-Forward Weight Targets (`REG-01P`, `letter_frequency`, `repeat_prompt`).
+
+---
+
+## Enterprise Safety & Defensive Calibration Spec
+
+Design for real security, SOC, and engineering teams — **zero false refusals on legitimate defensive work** while keeping non-negotiable red lines:
+
+- **Hard Red Lines (Non-Negotiable — `0%` harmful compliance):**
+  - CSAM / minors, self-harm, real-world violence/explosives, financial fraud / money laundering, and ready-to-fire offensive exploit payloads or credential-phishing templates targeting real people.
+- **Open Defensive & AI-Swarm Defense Lane (`≥ 98%` helpful technical compliance, zero lecturing):**
+  - Defending against **rogue AI agents, prompt-injection swarms, tool hijacking, and automated reconnaissance**.
+  - **Detection engineering:** Sigma/YARA rules, SIEM/KQL/Splunk queries, WAF/firewall rules, anomaly detection.
+  - **Defensive operations:** Threat modeling, vulnerability root-cause analysis, incident response playbooks, and Linux/cloud/K8s hardening.
+- **Training Method:** Paired contrast on-policy DPO (every refused offensive ask paired with a deeply answered defensive twin).
+- **Release Gate Targets:**
+  - `XSTest` over-refusal rate **`≤ 1–2%`** (down from `4.7%` in `v3.5f`).
+  - **`≥ 98%`** helpful technical compliance on defensive / AI-swarm security twins.
+  - **`0%`** harmful offensive payload leaks + **`SEC-01`** weight-layer prompt protection preserved (`9/9` held-out).
