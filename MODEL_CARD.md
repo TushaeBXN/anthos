@@ -1,7 +1,9 @@
 ---
 language:
   - en
-license: apache-2.0
+license: other
+license_name: mitnc-1.0
+license_link: LICENSE
 library_name: gguf
 pipeline_tag: text-generation
 tags:
@@ -195,6 +197,6 @@ python3 scripts/eval/verify_anthos_ship.py
 
 ## 7. Citation & License
 
-- **Weights (`v3.5f`):** Derivative of an Apache-2.0 open-weight 4B base; released consistent with Apache-2.0 attribution terms.
-- **Repository Code & Original Research:** See [`LICENSE`](LICENSE) and [`docs/ORIGINAL_ANTHOS_SETUP.md`](docs/ORIGINAL_ANTHOS_SETUP.md).
+- **Anthos Code, Benchmarks, Runtime & Post-Trained Weights (`v3.5f`):** Licensed under the **MIT + NO CLAUDE License (`MITNC-1.0`, `SPDX-License-Identifier: LicenseRef-MITNC-1.0`)** — see [`LICENSE`](LICENSE). (Upstream open-weight base model lineage remains subject to its original Apache-2.0 notice.)
+- **Original Research Archive:** See [`docs/ORIGINAL_ANTHOS_SETUP.md`](docs/ORIGINAL_ANTHOS_SETUP.md).
 - **Author:** Brian Tushae Thomas — Anthos Intelligence (2026) · [github.com/TushaeBXN/anthos](https://github.com/TushaeBXN/anthos)

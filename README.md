@@ -9,7 +9,7 @@
   [![Weight Gate](https://img.shields.io/badge/Weight_Gate-6%2F6_SHIP_(903_calls)-2ea44f?style=for-the-badge)](RELEASE_NOTES_v3.5.md)
   [![System Suite](https://img.shields.io/badge/System_Suite-15%2F15_PASS-blue?style=for-the-badge)](scripts/eval/verify_anthos_ship.py)
   [![Runtime](https://img.shields.io/badge/Runtime-Apple_Silicon_MLX_%2B_Ollama-black?style=for-the-badge)](scripts/tools/anthos_v2_agent.py)
-  [![License](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey?style=for-the-badge)](LICENSE)
+  [![License](https://img.shields.io/badge/License-MITNC--1.0-lightgrey?style=for-the-badge)](LICENSE)
 
   <p>
     <a href="#current-release-anthos-1-v35f-weights--verification-stack"><strong>Current Release (Anthos 1)</strong></a> ·
