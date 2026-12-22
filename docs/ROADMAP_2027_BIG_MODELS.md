@@ -1,7 +1,8 @@
 # Anthos 2027 Roadmap — Vision-Native & Flagship Models
 
 **Last Updated:** 2026-12-21  
-**Current Shipped Baseline:** **Anthos 1 (`v3.5f`, 4B Q4_K_M)** — live on [Hugging Face (`TushaeBXN/anthos-1`)](https://huggingface.co/TushaeBXN/anthos-1) and [GitHub (`TushaeBXN/anthos`)](https://github.com/TushaeBXN/anthos).
+**Current Shipped Baseline:** **Anthos 1 (`v3.5f`, 4B Q4_K_M)** — live on [Hugging Face (`TushaeBXN/anthos-1`)](https://huggingface.co/TushaeBXN/anthos-1) and [GitHub (`TushaeBXN/anthos`)](https://github.com/TushaeBXN/anthos).  
+**System Architecture Blueprint:** See [ANTHOS_MASTER_BLUEPRINT.md](ANTHOS_MASTER_BLUEPRINT.md) (5-phase Enterprise Computer + Commander Data + Liveliness architecture).
 
 ---
 
