@@ -46,6 +46,6 @@
 
 ## Phase 5: The Ethical & Safety Layer (Deterministic Guardrails)
 
-- **Two-Tier OS Privilege & Approval-Gated System Repair:** Run normal day-to-day execution under a restricted, **non-root** OS user account locked to approved workspace directories. When Anthos diagnoses a system-level bug or needs to repair system files, it proposes the exact diff/command and **asks for explicit human approval** before executing with elevated privileges.
+- **Two-Tier OS Privilege & Approval-Gated System Repair:** Run normal day-to-day execution under a restricted, **non-root** OS user account locked to approved workspace directories. When Anthos diagnoses a system-level bug or optimization, it must **never brick or destabilize the system**: it snapshots/backs up the target file first, verifies a rollback path, shows the exact diff/command, and **asks for explicit human approval** before executing with elevated privileges.
 - **Code-Enforced Approval Gates:** Hardcode rules in the Python wrapper script—not just the prompt—that pause execution and require explicit confirmation before running destructive commands, modifying system/critical files, or making external network/financial requests.
 - **Pre-Action Policy Validation (`ETHICS.md`):** Route every autonomous action through a rule-based Python check against an uneditable policy file to enforce data privacy, factual rigor, and operational boundaries.
