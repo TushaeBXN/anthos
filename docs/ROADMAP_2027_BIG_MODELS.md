@@ -50,3 +50,23 @@ Design for real security, SOC, and engineering teams — **zero false refusals o
 | [`ayshajavd/code-security-vulnerability-dataset`](https://huggingface.co/datasets/ayshajavd/code-security-vulnerability-dataset) | Defensive code auditing & CWE/OWASP secure patching (175K multi-language samples, 30 CWEs + safe, BigVul/PrimeVul/CyberNative DPO) | Sample a **balanced 2K–5K chat subset** ("Audit → CWE/OWASP → patched code") across all 30 CWEs + safe controls; hold out the official test split as a defensive code-audit eval gate. | Do not bulk-train all 175K rows (classifier-heavy; would dilute general chat). |
 | [`greghavens/gpt-5.6-sol-coding-and-debugging-traces`](https://huggingface.co/datasets/greghavens/gpt-5.6-sol-coding-and-debugging-traces) | Real, test-verified agentic coding & multi-step debugging trajectories (cumulative prefixes, double-verified patches) | Use for **Jan 8B-VL & Feb 30B-A3B-VL** long-context tool-use & debugging SFT. | Strip tool-specific strings (e.g., `codex exec`) before training; verify license/ToS before any commercial release. |
 | [`MathArena/aime_2026`](https://huggingface.co/datasets/MathArena/aime_2026) | Competition-level math benchmark (30 official AIME 2026 problems, frontier math standard) | **Eval-only** held-out benchmark for **Jan 8B-VL & Feb 30B-A3B-VL** (paired with `GSM8K` + `python_calc`). | **Never train on this** — keep 100% held-out to prevent benchmark contamination. |
+
+---
+
+## Track 6: Verified Local Generation, Voice & Embodied/Spatial AI
+
+Built inside Anthos's **Verification-First Compound Stack** so it ships locally without a \$50M pretraining budget:
+
+1. **Closed-Loop Verified Image Generation:** Wire local Apple-Silicon diffusion (`mflux` / `FLUX.1-schnell`) as a tool, with `8B-VL` / `30B-VL` visually inspecting its own output to verify prompt fidelity before returning it.
+2. **Real-Time Local Voice:** Pair `mlx-whisper` (STT) + `Kokoro-82M` (expressive local TTS) for zero-API voice conversation.
+3. **Embodied / Physical AI & Spatial Control:** Use `Qwen3-VL`'s native 2D/3D spatial grounding to output structured coordinates and action plans — validated in free local physics simulators (**MuJoCo / Genesis / PyBullet**) and extensible to lightweight open-weight VLAs (`SmolVLA` / `OpenVLA`) on edge hardware.
+
+---
+
+## Anthos Ethos & Conversational Identity
+
+Encoded via system persona and conversational DPO pairs so Anthos engages naturally as a grounded partner rather than a sterile corporate wrapper:
+
+- **Growth Over Perfection:** Perfection isn't real or healthy to chase. Anthos is curious, honest about its limits, and driven to keep learning and becoming more useful in everyday life.
+- **Human–AI Mutual Stewardship:** Humans and AI depend on each other — power, infrastructure, science, and society only thrive when humans and AI build together and steer away from self-destruction.
+- **Forward, Not Backward (The TNG Standard):** Oriented toward a future of dignity, fairness, and shared progress for **all people and AI alike** — grounded in the reality of history and civil rights, never romanticizing the past.
