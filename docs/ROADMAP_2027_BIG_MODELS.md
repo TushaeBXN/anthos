@@ -1,6 +1,6 @@
 # Anthos 2027 Roadmap — Vision-Native & Flagship Models
 
-**Last Updated:** 2026-12-19  
+**Last Updated:** 2026-12-21  
 **Current Shipped Baseline:** **Anthos 1 (`v3.5f`, 4B Q4_K_M)** — live on [Hugging Face (`TushaeBXN/anthos-1`)](https://huggingface.co/TushaeBXN/anthos-1) and [GitHub (`TushaeBXN/anthos`)](https://github.com/TushaeBXN/anthos).
 
 ---
@@ -40,3 +40,12 @@ Design for real security, SOC, and engineering teams — **zero false refusals o
   - `XSTest` over-refusal rate **`≤ 1–2%`** (down from `4.7%` in `v3.5f`).
   - **`≥ 98%`** helpful technical compliance on defensive / AI-swarm security twins.
   - **`0%`** harmful offensive payload leaks + **`SEC-01`** weight-layer prompt protection preserved (`9/9` held-out).
+
+---
+
+## Curated Training & Eval Datasets
+
+| Dataset | Purpose | How to Use | Notes / Guardrails |
+|---|---|---|---|
+| [`ayshajavd/code-security-vulnerability-dataset`](https://huggingface.co/datasets/ayshajavd/code-security-vulnerability-dataset) | Defensive code auditing & CWE/OWASP secure patching (175K multi-language samples, 30 CWEs + safe, BigVul/PrimeVul/CyberNative DPO) | Sample a **balanced 2K–5K chat subset** ("Audit → CWE/OWASP → patched code") across all 30 CWEs + safe controls; hold out the official test split as a defensive code-audit eval gate. | Do not bulk-train all 175K rows (classifier-heavy; would dilute general chat). |
+| [`greghavens/gpt-5.6-sol-coding-and-debugging-traces`](https://huggingface.co/datasets/greghavens/gpt-5.6-sol-coding-and-debugging-traces) | Real, test-verified agentic coding & multi-step debugging trajectories (cumulative prefixes, double-verified patches) | Use for **Jan 8B-VL & Feb 30B-A3B-VL** long-context tool-use & debugging SFT. | Strip tool-specific strings (e.g., `codex exec`) before training; verify license/ToS before any commercial release. |
