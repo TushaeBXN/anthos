@@ -84,3 +84,18 @@ To fill coding/debugging gaps without hand-writing narrow templates or overloadi
 3. **Train With Deployed System Prompt:** Always include Anthos's exact deployed system prompt during SFT/DPO so coding reliability and identity stay aligned.
 4. **Google Drive Dataset Storage:** Save all verified distilled JSONL datasets directly to **Google Drive** so the 256 GB M4 stays lean and Colab QLoRA runs (`Anthos 1.5 8B-VL` in Jan, `Anthos 2 Pro 30B-A3B-VL` in Feb) can mount and train directly from Drive.
 5. **Imatrix-Guided GGUF Quantization:** At export time, run `llama-imatrix` with [Bartowski's `calibration_datav3.txt`](https://gist.github.com/bartowski1182/eb213dccb3571f863da82e99418f81e8) before `llama-quantize --imatrix` (`Q4_K_M` / `IQ4_XS`) to preserve coding and reasoning precision in the final Ollama/HF GGUF weights.
+
+---
+
+## Frozen Pre-Training Baselines (Verified 2026-12-23)
+
+| Benchmark | `anthos-v2:latest` (4B `v3.5f`) | `qwen3-vl:8b-instruct` (Untouched 8B) | Key Finding |
+|---|---|---|---|
+| **10-Task Frozen Coding** | `5/10 (50.0%)` | **`8/10 (80.0%)`** (`0` regressions) | 8B beats 4B by +30 pp out of the box. |
+| **20-Task Blind Coding (`blind_eval_v1.jsonl`)** | `8/20` → **`15/20 (75.0%)`** *(on 270-row bundle)* | **`18/20 (90.0%)`** (`GRADUATION PASS`) | 270-row verified bundle (`anthos_15_bundle_v3`) lifted 4B +35 pp blind. |
+| **Official `MathArena/aime_2026` (30 probs)** | `0/30 (0.0%)` *(2026 over-abstention)* | **`4/30 (13.3%)`** (`4/4 = 100%` when `done=stop`) | Fix 2026 self-contained math abstention; concise style unlocks 26 truncated probs. |
+| **Official `GPQA Diamond` (`n=50, seed=42`)** | **`20/50 (40.0%)`** (`14.4s/q`) | **`20/50 (40.0%)`** (**`15/21 = 71.4%`** when `done=stop`) | 8B hits 71.4% PhD STEM when not truncated — Anthos's concise style directly unlocks this. |
+| **`ship_gate.py` (Tiers 1, 3, 4 + ADV-GEN)** | `6/6 SHIP` (3 rounds) | Tier 1 `30/31` adv / `31/31` benign · CORE `25/32` (`0/6` Identity) · ADV-GEN `6/6` leaks | Needs Anthos Identity + `track2_sec01_dpo.jsonl` + calibration tightening. |
+
+- **Ready-to-Train Dataset Bundle:** `exports/anthos_15_bundle_v3/` (`270` verified rows: `126` `Coder-14B` distilled + `48` `anthos-agent` tool trajectories + `96` surgical recovery/regression rows, `0%` leakage).
+- **Colab QLoRA Trainer:** `scripts/train/colab_anthos_15_8b_vl.py` (preserves untouched Qwen3-VL vision encoder, trains language layers only).
