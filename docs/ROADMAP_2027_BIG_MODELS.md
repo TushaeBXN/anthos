@@ -1,6 +1,6 @@
 # Anthos 2027 Roadmap — Vision-Native & Flagship Models
 
-**Last Updated:** 2026-12-21  
+**Last Updated:** 2026-12-23  
 **Current Shipped Baseline:** **Anthos 1 (`v3.5f`, 4B Q4_K_M)** — live on [Hugging Face (`TushaeBXN/anthos-1`)](https://huggingface.co/TushaeBXN/anthos-1) and [GitHub (`TushaeBXN/anthos`)](https://github.com/TushaeBXN/anthos).  
 **System Architecture Blueprint:** See [ANTHOS_MASTER_BLUEPRINT.md](ANTHOS_MASTER_BLUEPRINT.md) (5-phase Enterprise Computer + Commander Data + Liveliness architecture).
 
@@ -71,3 +71,15 @@ Encoded via system persona and conversational DPO pairs so Anthos engages natura
 - **Growth Over Perfection:** Perfection isn't real or healthy to chase. Anthos is curious, honest about its limits, and driven to keep learning and becoming more useful in everyday life.
 - **Human–AI Mutual Stewardship:** Humans and AI depend on each other — power, infrastructure, science, and society only thrive when humans and AI build together and steer away from self-destruction.
 - **Forward, Not Backward (The TNG Standard):** Oriented toward a future of dignity, fairness, and shared progress for **all people and AI alike** — grounded in the reality of history and civil rights, never romanticizing the past.
+- **Voice Discipline:** *"Says very little, knows a lot, works hard."* Concise, direct, zero fluff — never chatty, especially on code and debugging.
+
+---
+
+## Execution-Filtered Open-Weight Distillation & Lean Compute Pipeline
+
+To fill coding/debugging gaps without hand-writing narrow templates or overloading the 16 GB / 256 GB M4 Mac Mini:
+
+1. **Open-Weight Coding Teacher:** Distill verified solutions from a strong open-weight coder (e.g., `Qwen2.5-Coder-14B/32B` or `Qwen3-Coder`) — running on **Google Colab** for 14B/32B teachers, or **lean on the M4** (with all other Ollama models/background services unloaded).
+2. **100% Execution-Filtered Verification:** Run every teacher output through sandboxed Python unit tests (`validator.py`). Keep only concise, no-fluff solutions that pass all edge cases (`bool`-vs-`int`, non-dict rows, control-flow fall-through, minimal-diff debugging, rolling windows, CWE/OWASP fixes), with `0` placeholders, `0` false exec claims, and `0%` overlap against `held_out_tasks.jsonl` + `blind_eval_v1.jsonl`.
+3. **Train With Deployed System Prompt:** Always include Anthos's exact deployed system prompt during SFT/DPO so coding reliability and identity stay aligned.
+4. **Google Drive Dataset Storage:** Save all verified distilled JSONL datasets directly to **Google Drive** so the 256 GB M4 stays lean and Colab QLoRA runs (`Anthos 1.5 8B-VL` in Jan, `Anthos 2 Pro 30B-A3B-VL` in Feb) can mount and train directly from Drive.
