@@ -1,0 +1,12 @@
+{
+  "dataset": "bf16_120_python_reliability",
+  "total": 120,
+  "train": 108,
+  "valid": 12,
+  "categories": {
+    "type_safety_bool_vs_int": 40,
+    "defensive_data_validation": 40,
+    "normalization_and_contract": 40
+  },
+  "max_difflib_similarity_vs_evals": 0.272
+}
