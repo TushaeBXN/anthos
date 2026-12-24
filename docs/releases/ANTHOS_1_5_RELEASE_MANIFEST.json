@@ -1,0 +1,128 @@
+{
+  "release": "Anthos 1.5",
+  "status": "FROZEN_VERIFIED",
+  "frozen_at": "2026-12-24T12:47:15.006163+00:00",
+  "base_model": "Qwen/Qwen3-VL-8B-Instruct (BF16)",
+  "training_method": "KL-anchored BF16 LoRA DPO (ref_model=None, beta=0.15, rank=8, lr=2e-5, epoch 1 / checkpoint-27, vision encoder frozen)",
+  "dataset": "data/bf16_120_dpo (108 train / 12 valid, 120/120 chosen PASS, 120/120 rejected FAIL, 0% leakage)",
+  "colab_drive_checkpoint": "/content/drive/MyDrive/anthos_15_bf16_dpo_lr2e5_out/checkpoints/checkpoint-27",
+  "primary_candidate": {
+    "ollama_tag": "anthos-1.5-bf16-dpo-q8:latest",
+    "quantization": "Q8_0",
+    "scores": {
+      "frozen": "10/10 (100%)",
+      "blind": "16/20 (80%)",
+      "combined": "26/30 (86.7%)",
+      "blind_py": "90.0%",
+      "blind_dbg": "80.0%"
+    },
+    "strict_graduation_gate": "PASS (Both Suites)",
+    "repeatability": "30/30 exact match (cold_run1 vs repeat_run2)",
+    "multimodal_vision": "PASS (verified on Hugging Face screenshot SALT-NLP/SWE-chat)",
+    "vram": "8.9 GB text / 9.6 GB vision-active (100% GPU, ctx 4096)",
+    "avg_latency_blind": "8.8s"
+  },
+  "efficiency_candidate": {
+    "ollama_tag": "anthos-1.5-bf16-dpo-q6k:latest",
+    "quantization": "Q6_K",
+    "scores": {
+      "frozen": "9/10 (90%)",
+      "blind": "17/20 (85%)",
+      "combined": "26/30 (86.7%)",
+      "blind_py": "80.0%",
+      "blind_dbg": "100.0%"
+    },
+    "vram": "7.6 GB (100% GPU, ctx 4096)",
+    "avg_latency_blind": "7.4s"
+  },
+  "bf16_research_reference": {
+    "frozen": "10/10 (100%)",
+    "blind": "17/20 (85%)",
+    "combined": "27/30 (90.0%)"
+  },
+  "ollama_models": {
+    "anthos-1.5-bf16-dpo-q8:latest": {
+      "id": "24381d062c67",
+      "size": "9.9 GB"
+    },
+    "anthos-1.5-bf16-dpo-q6k:latest": {
+      "id": "e2f6d4b48578",
+      "size": "7.9 GB"
+    },
+    "qwen3-vl:8b-instruct": {
+      "id": "70e58e37beb1",
+      "size": "6.2 GB"
+    }
+  },
+  "gguf_artifacts": {
+    "Qwen3-VL-8B-Instruct.Q8_0.gguf": {
+      "path": "/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.Q8_0.gguf",
+      "bytes": 8709527360,
+      "sha256": "4a2b0f84e96447b695186875471ff190cc14917d61c0e255ea875fded394aa63"
+    },
+    "Qwen3-VL-8B-Instruct.Q6_K.gguf": {
+      "path": "/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.Q6_K.gguf",
+      "bytes": 6725908288,
+      "sha256": "bad7b0318c7bb37b41d2b29e1736a2b14848816d529a5e7d4ac80aeb777460f6"
+    },
+    "Qwen3-VL-8B-Instruct.BF16-mmproj.gguf": {
+      "path": "/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.BF16-mmproj.gguf",
+      "bytes": 1162568992,
+      "sha256": "233b96767aef731d80e0ad8086058325f109419cd0eac0869c2f52013a7d96e5"
+    }
+  },
+  "modelfiles": {
+    "Modelfile.anthos15_bf16_dpo_q8_0": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/brain/5c1cea45-002d-430f-a481-d226941a26df/scratch/Modelfile.anthos15_bf16_dpo_q8_0",
+      "sha256": "6644dd70fcfa004aecf0a049d8843d6a91405032c5c793b5b692481b213a8741",
+      "content": "FROM \"/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.Q8_0.gguf\"\nFROM \"/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.BF16-mmproj.gguf\"\nTEMPLATE {{ .Prompt }}\nRENDERER qwen3-vl-instruct\nPARSER qwen3-vl-instruct\nPARAMETER temperature 1\nPARAMETER top_k 20\nPARAMETER top_p 0.95\n"
+    },
+    "Modelfile.anthos15_bf16_dpo_q6k": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/brain/5c1cea45-002d-430f-a481-d226941a26df/scratch/Modelfile.anthos15_bf16_dpo_q6k",
+      "sha256": "a507df9dead01e6a783635dafa7c7e67c584372c628519127fec2278fbe3d52f",
+      "content": "FROM \"/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.Q6_K.gguf\"\nFROM \"/Volumes/Back up 2022/AnthosLab/exports/anthos_15_bf16_dpo_ckpt27/Qwen3-VL-8B-Instruct.BF16-mmproj.gguf\"\nTEMPLATE {{ .Prompt }}\nRENDERER qwen3-vl-instruct\nPARSER qwen3-vl-instruct\nPARAMETER temperature 1\nPARAMETER top_k 20\nPARAMETER top_p 0.95\n"
+    }
+  },
+  "benchmark_logs": {
+    "anthos_15_bf16_dpo_q6k_frozen.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_bf16_dpo_q6k_frozen.jsonl",
+      "bytes": 13622,
+      "sha256": "687a9bfdb4a22155405739d7911b0f96b338c83a31e8abeed9cff8a4c3936831"
+    },
+    "anthos_15_bf16_dpo_q6k_blind.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_bf16_dpo_q6k_blind.jsonl",
+      "bytes": 23694,
+      "sha256": "b1a1bdc8ce77af490b75782a2f524057dbd740abb6716566628792433d6a3ba1"
+    },
+    "anthos_15_bf16_dpo_q8_frozen.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_bf16_dpo_q8_frozen.jsonl",
+      "bytes": 13391,
+      "sha256": "0e5926be89b32f7c1f2a9bf53f17e5edb227e93f9d840f524dbbf8994c0c6afa"
+    },
+    "anthos_15_bf16_dpo_q8_blind.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_bf16_dpo_q8_blind.jsonl",
+      "bytes": 23651,
+      "sha256": "f7378b8f9095d6f39739415f27349c2cfb4964a54a384cab60ea61db859c0f67"
+    },
+    "anthos_15_q8_cold_run1_frozen.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_q8_cold_run1_frozen.jsonl",
+      "bytes": 13383,
+      "sha256": "530d817366a8a714730b6ae7e976777197fd4bed60e5250dfa26dc14f0e94deb"
+    },
+    "anthos_15_q8_cold_run1_blind.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_q8_cold_run1_blind.jsonl",
+      "bytes": 23636,
+      "sha256": "fccb5fccc1b17d5303bea22f170308fd67daec6ca05f4a3840befd7713c4adf4"
+    },
+    "anthos_15_q8_repeat_run2_frozen.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_q8_repeat_run2_frozen.jsonl",
+      "bytes": 13382,
+      "sha256": "f6f02a8c21bae3a6b2ab3176e3774b3d10d9c0c6780eb0932aebb2e70b4e9523"
+    },
+    "anthos_15_q8_repeat_run2_blind.jsonl": {
+      "path": "/Users/anthosintelligence/.gemini/antigravity/scratch/anthos-reliability-dataset/results/anthos_15_q8_repeat_run2_blind.jsonl",
+      "bytes": 23654,
+      "sha256": "aadb27bdac2a5c8e304e430a9088981e1a9781726c71be7c8c212c88fa425813"
+    }
+  }
+}
