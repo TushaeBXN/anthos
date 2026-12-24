@@ -61,9 +61,9 @@ def main() -> None:
     gpu_info = preflight_gpu_check(min_vram_gb=22.0)
 
     import torch
+    from unsloth import FastVisionModel
     from datasets import load_dataset
     from trl import SFTConfig, SFTTrainer
-    from unsloth import FastVisionModel
 
     data_dir = Path(args.data_dir)
     train_file = data_dir / "train.jsonl"
@@ -125,7 +125,7 @@ def main() -> None:
             num_train_epochs=args.epochs,
             learning_rate=args.lr,
             lr_scheduler_type="cosine",
-            warmup_ratio=0.10,
+            warmup_steps=5,
             logging_steps=5,
             eval_strategy="epoch",
             save_strategy="epoch",
