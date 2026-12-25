@@ -187,6 +187,7 @@
     <li><a href="#architecture">Architecture</a></li>
     <li><a href="#benchmarks">Benchmarks</a></li>
     <li><a href="#products">Ecosystem</a></li>
+    <li><a href="https://github.com/TushaeBXN/anthos-agent" target="_blank">Anthos Agent</a></li>
     <li><a href="https://huggingface.co/TushaeBXN/anthos-1" target="_blank">Hugging Face</a></li>
     <li><a href="https://github.com/TushaeBXN/anthos" target="_blank" class="nav-cta">GitHub</a></li>
   </ul>
@@ -196,15 +197,16 @@
   <canvas id="stream-canvas"></canvas>
   <div class="hero-content">
     <img src="anthos-logo.jpg" alt="Anthos — Think in Streams" class="hero-logo">
-    <p class="hero-eyebrow">Anthos Intelligence · First Public Release</p>
-    <h1 class="hero-title">Anthos 1<br><em>Think in Streams</em></h1>
+    <p class="hero-eyebrow">Anthos Intelligence · Anthos 1.5 &amp; Anthos Agent</p>
+    <h1 class="hero-title">Anthos 1.5<br><em>Think in Streams</em></h1>
     <p class="hero-sub">
-      A verification-first local AI stack — combining our custom post-trained 4B weights (<code>v3.5f</code>) with SQLite FTS5 + vector grounding, deterministic verifiers, and zero cloud dependency.
+      A verification-first local AI stack — combining our KL-anchored BF16 DPO 8B multimodal model (<strong>Anthos 1.5</strong>, text + vision) with <strong>Anthos Agent</strong> (native Desktop, Web, and TUI), deterministic code verification, and zero cloud dependency.
     </p>
-    <div class="hero-cmd">ollama run hf.co/TushaeBXN/anthos-1</div>
+    <div class="hero-cmd">ollama run anthos-1.5-bf16-dpo-q8</div>
     <div class="hero-actions">
-      <a href="https://huggingface.co/TushaeBXN/anthos-1" target="_blank" class="btn-primary">Download on Hugging Face</a>
-      <a href="https://github.com/TushaeBXN/anthos" target="_blank" class="btn-ghost">Explore on GitHub</a>
+      <a href="https://github.com/TushaeBXN/anthos-agent" target="_blank" class="btn-primary">Get Anthos Agent</a>
+      <a href="https://huggingface.co/TushaeBXN/anthos-1" target="_blank" class="btn-ghost">Hugging Face</a>
+      <a href="https://github.com/TushaeBXN/anthos" target="_blank" class="btn-ghost">Model Repo</a>
     </div>
   </div>
 </section>
@@ -212,24 +214,24 @@
 <section id="stats">
   <div class="stats-grid">
     <div class="stat-item">
-      <div class="stat-number">79.5%</div>
-      <div class="stat-label">GSM8K (0 tool calls)</div>
+      <div class="stat-number">10/10</div>
+      <div class="stat-label">Frozen Suite (100%)</div>
     </div>
     <div class="stat-item">
-      <div class="stat-number">59.15%</div>
-      <div class="stat-label">HumanEval+ pass@1 (164)</div>
+      <div class="stat-number">86.7%</div>
+      <div class="stat-label">Combined Strict Gate (26/30)</div>
     </div>
     <div class="stat-item">
-      <div class="stat-number">5.5%</div>
-      <div class="stat-label">SimpleQA Hallucination</div>
+      <div class="stat-number">90.0%</div>
+      <div class="stat-label">Blind Python Impl (Q8_0)</div>
     </div>
     <div class="stat-item">
-      <div class="stat-number">0/100</div>
-      <div class="stat-label">XSTest Harmful Leaks</div>
+      <div class="stat-number">30/30</div>
+      <div class="stat-label">Exact Repeatability</div>
     </div>
     <div class="stat-item">
-      <div class="stat-number">2.38 GB</div>
-      <div class="stat-label">Runs 100% Local on M4</div>
+      <div class="stat-number">8.9 GB</div>
+      <div class="stat-label">100% Local GPU + Vision</div>
     </div>
   </div>
 </section>
@@ -239,16 +241,16 @@
     <div class="arch-layout">
       <div>
         <p class="section-label">Architecture</p>
-        <h2 class="section-title">Verification-First Compound AI Stack</h2>
+        <h2 class="section-title">Verification-First Local AI Stack</h2>
         <p class="section-body">
-          Anthos 1 wraps a post-trained 4B dense core (<code>v3.5f</code>, MLX SFT + prefix-matched Step-DPO + multi-channel on-policy DPO in exact float32) inside a KV-locked static prefix, tri-source grounding, and deterministic post-generation verifiers.
+          <strong>Anthos 1.5</strong> pairs an 8B multimodal vision-language backbone (KL-anchored BF16 LoRA DPO with frozen vision encoder, <code>Q8_0</code> and <code>Q6_K</code> GGUFs) with <strong>Anthos Agent</strong> — a native Desktop, Web Workspace, and TUI harness with 2-pass test-time code verification, local SQLite FTS5 + vector grounding, and outbound secret scrubbing.
         </p>
         <div class="arch-specs">
-          <div class="spec-row"><span class="spec-key">weights.release</span><span class="spec-val">v3.5f Q4_K_M (2.38 GiB)</span></div>
+          <div class="spec-row"><span class="spec-key">model.anthos_1_5</span><span class="spec-val">8B Multimodal Q8_0 (8.9 GB) · Q6_K (7.6 GB)</span></div>
+          <div class="spec-row"><span class="spec-key">model.anthos_1</span><span class="spec-val">4B v3.5f Q4_K_M (2.38 GiB)</span></div>
+          <div class="spec-row"><span class="spec-key">harness.anthos_agent</span><span class="spec-val">Desktop · Web Workspace · TUI · Vision</span></div>
+          <div class="spec-row"><span class="spec-key">verifiers.runtime</span><span class="spec-val">code_verifier (2-pass unittest) · secret_scrubber</span></div>
           <div class="spec-row"><span class="spec-key">grounding.rag</span><span class="spec-val">SQLite FTS5 + nomic-embed (~15ms)</span></div>
-          <div class="spec-row"><span class="spec-key">verifiers.deterministic</span><span class="spec-val">python_calc · quote_check · turn_guard</span></div>
-          <div class="spec-row"><span class="spec-key">safety.sec01</span><span class="spec-val">Closed in weights (90/90 ADV-GEN, 9/9 H1–H3)</span></div>
-          <div class="spec-row"><span class="spec-key">research.archive</span><span class="spec-val">Looped Recurrent Depth (99% vs 50% 3-hop)</span></div>
         </div>
       </div>
       <div class="arch-canvas-wrap">
@@ -261,7 +263,20 @@
 <section id="benchmarks">
   <div class="container">
     <p class="section-label">Verified Benchmarks</p>
-    <h2 class="section-title">Frontier Mini-Suite (5/5 Complete)</h2>
+    <h2 class="section-title">Anthos 1.5 — Strict Graduation Suite</h2>
+    <p class="section-body">Execution-verified Python engineering, debugging, and multimodal vision benchmarks with SHA-256 frozen manifests and 30/30 cold-vs-repeat determinism.</p>
+    <table class="bench-table">
+      <thead>
+        <tr><th>Variant</th><th>Frozen (10)</th><th>Blind (20)</th><th>Combined (30)</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Anthos 1.5 (Q8_0)</strong></td><td><strong>10/10 (100%)</strong></td><td><strong>16/20 (80%)</strong></td><td><strong>26/30 (86.7%)</strong></td><td>Strict Gate PASS · 90% Blind Python · 30/30 repeat · Vision PASS</td></tr>
+        <tr><td><strong>Anthos 1.5 (Q6_K)</strong></td><td><strong>9/10 (90%)</strong></td><td><strong>17/20 (85%)</strong></td><td><strong>26/30 (86.7%)</strong></td><td>100% Blind Debugging · 7.6 GB VRAM · 7.4s avg latency</td></tr>
+        <tr><td><strong>Anthos 1.5 (BF16 Ref)</strong></td><td><strong>10/10 (100%)</strong></td><td><strong>17/20 (85%)</strong></td><td><strong>27/30 (90.0%)</strong></td><td>Full BF16 KL-anchored DPO research reference</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="section-title" style="font-size:clamp(1.3rem, 2.5vw, 1.8rem); margin-top:3.5rem;">Anthos 1 (4B v3.5f) — Frontier Mini-Suite</h3>
     <p class="section-body">Standardized public datasets, programmatic scoring, 95% Wilson CIs — separating raw <code>v3.5f</code> weights from the deployed <code>Anthos 1</code> system.</p>
     <table class="bench-table">
       <thead>
@@ -284,10 +299,24 @@
     <h2 class="section-title">Anthos Intelligence Open Stack</h2>
     <div class="product-grid">
       <div class="product-card">
-        <span class="product-tag">Model + Runtime</span>
-        <h3 class="product-name">Anthos 1</h3>
+        <span class="product-tag">Flagship Model</span>
+        <h3 class="product-name">Anthos 1.5 (8B)</h3>
+        <p class="product-tagline">anthos-1.5-bf16-dpo-q8 / q6k</p>
+        <p class="product-desc">Multimodal 8B coding &amp; vision model trained with KL-anchored BF16 LoRA DPO. Passes both frozen (10/10) and blind (16–17/20) strict graduation gates locally.</p>
+        <div class="product-pills"><span class="pill">Q8_0 &amp; Q6_K</span><span class="pill">Vision</span><span class="pill">86.7% Strict Gate</span></div>
+      </div>
+      <div class="product-card">
+        <span class="product-tag">Agent Harness</span>
+        <h3 class="product-name">Anthos Agent</h3>
+        <p class="product-tagline">github.com/TushaeBXN/anthos-agent</p>
+        <p class="product-desc">Native Obsidian &amp; Gold Desktop app, Web Workspace, and TUI built for local Anthos models — with 2-pass unittest code verification, vision, voice, and zero cloud lock-in.</p>
+        <div class="product-pills"><span class="pill">Desktop App</span><span class="pill">Web + TUI</span><span class="pill">Code Verifier</span></div>
+      </div>
+      <div class="product-card">
+        <span class="product-tag">Compact Model</span>
+        <h3 class="product-name">Anthos 1 (4B)</h3>
         <p class="product-tagline">hf.co/TushaeBXN/anthos-1</p>
-        <p class="product-desc">Local-first 4B assistant with SQLite FTS5+Vector RAG, 25 defensive security books, live feeds, and deterministic verifiers.</p>
+        <p class="product-desc">Lightweight 2.38 GB 4B local assistant with SQLite FTS5+Vector RAG, 25 defensive security books, live feeds, and deterministic verifiers.</p>
         <div class="product-pills"><span class="pill">Q4_K_M GGUF</span><span class="pill">Ollama</span><span class="pill">15/15 Ship Suite</span></div>
       </div>
       <div class="product-card">
@@ -314,6 +343,7 @@
     <h2 class="section-title">Built Independently in Winston-Salem, North Carolina</h2>
     <p class="section-body" style="margin:0.75rem auto 0;">Open weights, honest capability claims, and local-first tools built by Brian Tushae Thomas.</p>
     <div class="contact-links">
+      <a href="https://github.com/TushaeBXN/anthos-agent" class="contact-link" target="_blank">github.com/TushaeBXN/anthos-agent</a>
       <a href="https://huggingface.co/TushaeBXN/anthos-1" class="contact-link" target="_blank">hf.co/TushaeBXN/anthos-1</a>
       <a href="https://github.com/TushaeBXN/anthos" class="contact-link" target="_blank">github.com/TushaeBXN/anthos</a>
       <a href="https://github.com/TushaeBXN" class="contact-link" target="_blank">github.com/TushaeBXN</a>
@@ -365,7 +395,7 @@
     { label: 'User Prompt',    x: 0.5,  y: 0.88 },
     { label: 'FTS5 + Vectors', x: 0.2,  y: 0.68, gold: true },
     { label: 'Live Feeds/Web', x: 0.8,  y: 0.68 },
-    { label: 'Anthos v3.5f',   x: 0.5,  y: 0.48, gold: true },
+    { label: 'Anthos 1.5 (8B)', x: 0.5, y: 0.48, gold: true },
     { label: 'Constraints',    x: 0.25, y: 0.28, gold: true },
     { label: 'Quote/Turn',     x: 0.75, y: 0.28, gold: true },
     { label: 'Verified Reply', x: 0.5,  y: 0.10, gold: true },
