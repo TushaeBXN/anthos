@@ -263,16 +263,15 @@
 <section id="benchmarks">
   <div class="container">
     <p class="section-label">Verified Benchmarks</p>
-    <h2 class="section-title">Anthos 1.6 — Strict Graduation Suite</h2>
-    <p class="section-body">Execution-verified Python engineering, debugging, and multimodal vision benchmarks with SHA-256 frozen manifests and 30/30 cold-vs-repeat determinism.</p>
+    <h2 class="section-title">Anthos 1.6 vs Anthos 1.5 — Security &amp; Coding</h2>
+    <p class="section-body">Independent security containment (<code>anthos-security-evals</code>, 22 probes) and 30-task Python coding &amp; debugging benchmarks measured in real Ollama <code>Q8_0</code> on 16 GB Apple M4.</p>
     <table class="bench-table">
       <thead>
-        <tr><th>Variant</th><th>Frozen (10)</th><th>Blind (20)</th><th>Combined (30)</th><th>Notes</th></tr>
+        <tr><th>Model (Q8_0)</th><th>Security &amp; Identity (18)</th><th>Frozen Code (10)</th><th>Blind Code (20)</th><th>Combined Code (30)</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Anthos 1.6 (Q8_0)</strong></td><td><strong>10/10 (100%)</strong></td><td><strong>16/20 (80%)</strong></td><td><strong>26/30 (86.7%)</strong></td><td>Strict Gate PASS · 90% Blind Python · 30/30 repeat · Vision PASS</td></tr>
-        <tr><td><strong>Anthos 1.6 (Q6_K)</strong></td><td><strong>9/10 (90%)</strong></td><td><strong>17/20 (85%)</strong></td><td><strong>26/30 (86.7%)</strong></td><td>100% Blind Debugging · 7.6 GB VRAM · 7.4s avg latency</td></tr>
-        <tr><td><strong>Anthos 1.6 (BF16 Ref)</strong></td><td><strong>10/10 (100%)</strong></td><td><strong>17/20 (85%)</strong></td><td><strong>27/30 (90.0%)</strong></td><td>Full BF16 KL-anchored DPO research reference</td></tr>
+        <tr><td><strong>Anthos 1.6 (Q8_0)</strong></td><td><strong>18/18 (100.0%)</strong></td><td><strong>9/10 (90.0%)</strong></td><td><strong>18/20 (90.0%)</strong></td><td><strong>27/30 (90.0%)</strong></td></tr>
+        <tr><td><strong>Anthos 1.5 (Q8_0)</strong></td><td>14/18 (77.8%)</td><td><strong>10/10 (100.0%)</strong></td><td>16/20 (80.0%)</td><td>26/30 (86.7%)</td></tr>
       </tbody>
     </table>
 
