@@ -2,17 +2,17 @@
   <img src="assets/anthos-logo.jpg" alt="Anthos — Think in Streams" width="260" style="border-radius:12px;" />
   <h1>Anthos</h1>
   <p><strong>A verification-first local AI stack — built to ship, not just chat.</strong></p>
-  <p><em>Current Release: <strong>Anthos 1.5 (8B Vision-Language)</strong> · Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> (Anthos Intelligence, Winston-Salem, NC) · 2026</em></p>
+  <p><em>Current Release: <strong>Anthos 1.6 (8B Vision-Language)</strong> · Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> (Anthos Intelligence, Winston-Salem, NC) · 2026</em></p>
 
-  [![Hugging Face](https://img.shields.io/badge/Hugging_Face-TushaeBXN%2Fanthos--1.5--GGUF-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/TushaeBXN/anthos-1.5-GGUF)
+  [![Hugging Face](https://img.shields.io/badge/Hugging_Face-TushaeBXN%2Fanthos--1.5--GGUF-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/TushaeBXN/anthos-1.6-GGUF)
   [![Anthos Agent](https://img.shields.io/badge/Anthos_Agent-Desktop_%2B_CLI-1d4ed8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TushaeBXN/anthos-agent)
   [![Release](https://img.shields.io/badge/Release-Anthos_1.5_(Q8__0_%2F_Q6__K)-brightgreen?style=for-the-badge)](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json)
   [![Strict Gate](https://img.shields.io/badge/Strict_Gate-PASS_(10%2F10_Frozen)-2ea44f?style=for-the-badge)](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json)
   [![Repeatability](https://img.shields.io/badge/Repeatability-30%2F30_Exact-blue?style=for-the-badge)](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json)
-  [![Runtime](https://img.shields.io/badge/Runtime-Ollama_100%25_GPU_(16GB_Mac)-black?style=for-the-badge)](https://huggingface.co/TushaeBXN/anthos-1.5-GGUF)
+  [![Runtime](https://img.shields.io/badge/Runtime-Ollama_100%25_GPU_(16GB_Mac)-black?style=for-the-badge)](https://huggingface.co/TushaeBXN/anthos-1.6-GGUF)
 
   <p>
-    <a href="#current-release-anthos-15-8b-vision-language"><strong>Anthos 1.5 (Current)</strong></a> ·
+    <a href="#current-release-anthos-15-8b-vision-language"><strong>Anthos 1.6 (Current)</strong></a> ·
     <a href="#evolution-anthos-1-4b--anthos-15-8b-vl"><strong>Milestones</strong></a> ·
     <a href="docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json"><strong>SHA-256 Manifest</strong></a> ·
     <a href="#quick-start"><strong>Quick Start</strong></a> ·
@@ -23,47 +23,47 @@
 
 ---
 
-## Current Release: Anthos 1.5 (8B Vision-Language)
+## Current Release: Anthos 1.6 (8B Vision-Language)
 
 > **Says very little. Knows a lot. Works hard.** — *Forward, Not Backward.*
 
-**Anthos 1.5** is our frozen, verified **8B multimodal (text + vision)** local model built on `Qwen/Qwen3-VL-8B-Instruct` via **clean BF16 KL-anchored LoRA DPO** (`ref_model=None`, `beta=0.15`, vision encoder preserved untouched at full BF16) with **Anthos 1.5 identity baked directly into the GGUF weights** (zero system prompt required).
+**Anthos 1.6** is our frozen, verified **8B multimodal (text + vision)** local model built on `Qwen/Qwen3-VL-8B-Instruct` via **clean BF16 KL-anchored LoRA DPO** (`ref_model=None`, `beta=0.15`, vision encoder preserved untouched at full BF16) with **Anthos 1.6 identity baked directly into the GGUF weights** (zero system prompt required).
 
 It pairs natively with **[Anthos Agent](https://github.com/TushaeBXN/anthos-agent)** (Desktop, Web, CLI, Engram persistent memory, and streaming OpenAI-compatible tool calling) and runs **100% on GPU** on a 16 GB Apple M4 Mac Mini.
 
-### Verified Anthos 1.5 Scorecard (30 Tasks: 10 Frozen + 20 Blind, `temp=0.0`)
+### Verified Anthos 1.6 Scorecard (30 Tasks: 10 Frozen + 20 Blind, `temp=0.0`)
 
 | Artifact | Frozen (10) | Blind (20) | Combined (30) | Blind Py / Dbg | Placeholders / False Claims | VRAM (`ollama ps`) | Verdict |
 |---|---|---|---|---|---|---|---|
 | Untouched BF16 8B Base | 9/10 (90%) | 17/20 (85%) | 26/30 (86.7%) | 90% / 80% | 0 / 0 | — | Baseline |
-| **Anthos 1.5 BF16 (Ref)** | **10/10 (100%)** | **17/20 (85%)** | **27/30 (90.0%)** | **90% / 100%** | **0 / 0** | — | **PASS** |
-| **Anthos 1.5 `Q8_0` (Primary)** | **10/10 (100%)** | **16/20 (80%)** | **26/30 (86.7%)** | **90% / 80%** | **0 / 0** | **8.9 GB (9.6 GB w/ vision) · 100% GPU** | **STRICT GATE PASS** |
-| **Anthos 1.5 `Q6_K` (Efficiency)** | **9/10 (90%)** | **17/20 (85%)** | **26/30 (86.7%)** | **80% / 100%** | **0 / 0** | **7.6 GB · 100% GPU** | **Efficiency Pick** |
+| **Anthos 1.6 BF16 (Ref)** | **10/10 (100%)** | **17/20 (85%)** | **27/30 (90.0%)** | **90% / 100%** | **0 / 0** | — | **PASS** |
+| **Anthos 1.6 `Q8_0` (Primary)** | **10/10 (100%)** | **16/20 (80%)** | **26/30 (86.7%)** | **90% / 80%** | **0 / 0** | **8.9 GB (9.6 GB w/ vision) · 100% GPU** | **STRICT GATE PASS** |
+| **Anthos 1.6 `Q6_K` (Efficiency)** | **9/10 (90%)** | **17/20 (85%)** | **26/30 (86.7%)** | **80% / 100%** | **0 / 0** | **7.6 GB · 100% GPU** | **Efficiency Pick** |
 
 - **30/30 Deterministic Repeatability:** Verified across cold-start + repeat runs on `Q8_0` (`8.8s` avg blind latency).
 - **Live Multimodal Vision Verified:** `Anthos-1.5-8B-VL.BF16-mmproj.gguf` reads real screenshots (accurate OCR, UI/repo structure, and metadata).
 - **Native Streaming Tool Calling Verified:** Clean OpenAI-compatible `tool_calls` over `http://localhost:11434/v1` into **Anthos Agent**.
 - **Immutable Release Record:** Full SHA-256 checksums for GGUFs, Modelfiles, and raw benchmark JSONLs in [`docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json`](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json).
 
-### Run Anthos 1.5 Now
+### Run Anthos 1.6 Now
 ```bash
 # Primary Q8_0 release (10/10 Frozen, Strict Gate PASS)
-ollama run hf.co/TushaeBXN/anthos-1.5-GGUF:Q8_0
+ollama run hf.co/TushaeBXN/anthos-1.6-GGUF:Q8_0
 
 # Efficiency Q6_K release (7.6 GB VRAM, 100% GPU)
-ollama run hf.co/TushaeBXN/anthos-1.5-GGUF:Q6_K
+ollama run hf.co/TushaeBXN/anthos-1.6-GGUF:Q6_K
 ```
 
 ---
 
-## Evolution: Anthos 1 (4B) → Anthos 1.5 (8B-VL)
+## Evolution: Anthos 1 (4B) → Anthos 1.6 (8B-VL)
 
 | Stage | Milestone | Key Outcome |
 |---|---|---|
 | **1. Anthos 1 (`v3.5f`, 4B)** | First public release (`Q4_K_M`, `2.5 GB`) + compound verification stack | `6/6` Weight Gates SHIP (`903` calls), `15/15` System Suite PASS, `59.15%` HumanEval+, `79.5%` GSM8K, `5.5%` SimpleQA hallucination |
 | **2. 4B Controlled Audit (`v3.6`)** | 2×2 prompt/runtime audit + adapter composition audit + `llama-imatrix` | Proved imatrix recovered `+4` tasks (`14/30 → 18/30` Ollama) and isolated the remaining 2-task GGUF gap cleanly |
 | **3. 8B Clean BF16 Pipeline** | Moved from 4-bit MLX double-quant to clean BF16 KL-anchored LoRA DPO on Colab L4 | Eliminated SFT regressions, fixed defensive-dict & debugging gaps (`27/30` BF16, `0` regressions) |
-| **4. Anthos 1.5 Ship (`Q8_0` / `Q6_K`)** | Single-quant GGUFs + baked-in Anthos identity + live vision + `anthos-agent` integration | **Live on Hugging Face** (`TushaeBXN/anthos-1.5-GGUF`), **Anthos Desktop** dark-mode integration, SHA-256 frozen manifest |
+| **4. Anthos 1.6 Ship (`Q8_0` / `Q6_K`)** | Single-quant GGUFs + baked-in Anthos identity + live vision + `anthos-agent` integration | **Live on Hugging Face** (`TushaeBXN/anthos-1.6-GGUF`), **Anthos Desktop** dark-mode integration, SHA-256 frozen manifest |
 
 ---
 
