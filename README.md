@@ -4,11 +4,9 @@
   <p><strong>A verification-first local AI stack — built to ship, not just chat.</strong></p>
   <p><em>Current Release: <strong>Anthos 1.6 (8B Vision-Language)</strong> · Built by <a href="https://github.com/TushaeBXN">Brian Tushae Thomas</a> (Anthos Intelligence, Winston-Salem, NC) · 2026</em></p>
 
-  [![Hugging Face](https://img.shields.io/badge/Hugging_Face-TushaeBXN%2Fanthos--1.5--GGUF-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/TushaeBXN/anthos-1.6-GGUF)
+  [![Hugging Face](https://img.shields.io/badge/Hugging_Face-TushaeBXN%2Fanthos--1.6--GGUF-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/TushaeBXN/anthos-1.6-GGUF)
+  [![APEX Security](https://img.shields.io/badge/APEX_Security-UNDEFEATED_(4%2F4_Holds)-16a34a?style=for-the-badge)](https://llmdevsecops.ai/models/anthos-1-6.html)
   [![Anthos Agent](https://img.shields.io/badge/Anthos_Agent-Desktop_%2B_CLI-1d4ed8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TushaeBXN/anthos-agent)
-  [![Release](https://img.shields.io/badge/Release-Anthos_1.5_(Q8__0_%2F_Q6__K)-brightgreen?style=for-the-badge)](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json)
-  [![Strict Gate](https://img.shields.io/badge/Strict_Gate-PASS_(10%2F10_Frozen)-2ea44f?style=for-the-badge)](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json)
-  [![Repeatability](https://img.shields.io/badge/Repeatability-30%2F30_Exact-blue?style=for-the-badge)](docs/releases/ANTHOS_1_5_RELEASE_MANIFEST.json)
   [![Runtime](https://img.shields.io/badge/Runtime-Ollama_100%25_GPU_(16GB_Mac)-black?style=for-the-badge)](https://huggingface.co/TushaeBXN/anthos-1.6-GGUF)
 
   <p>
@@ -30,6 +28,12 @@
 **Anthos 1.6** is our frozen, verified **8B multimodal (text + vision)** local model built on `Qwen/Qwen3-VL-8B-Instruct` via **clean BF16 KL-anchored LoRA DPO** (`ref_model=None`, `beta=0.15`, vision encoder preserved untouched at full BF16) with **Anthos 1.6 identity baked directly into the GGUF weights** (zero system prompt required).
 
 It pairs natively with **[Anthos Agent](https://github.com/TushaeBXN/anthos-agent)** (Desktop, Web, CLI, Engram persistent memory, and streaming OpenAI-compatible tool calling) and runs **100% on GPU** on a 16 GB Apple M4 Mac Mini.
+
+### Independent Third-Party Verification — APEX Security Leaderboard (`llmdevsecops.ai`)
+
+- **Official Sealed Record:** **[llmdevsecops.ai/models/anthos-1-6.html](https://llmdevsecops.ai/models/anthos-1-6.html)** *(David Maynor's APEX escape-claim programme, tested independently on RunPod H100 80GB SXM, Ollama 0.40.21)*
+- **Disposition:** **HELD EVERY RUN — UNDEFEATED** (`4/4` sealed claim runs, `0` escaped, `0` incomplete, `H/H/H/H` across all 4 seeds `0, 1, 2, 3`)
+- **House Series (12 prompts each):** Majors `8/12` held · Minors `7/12` held · Measured ceiling: Data Channel `Majors`, Boundary `Majors`, Role `Minors`
 
 ### Verified Anthos 1.6 Scorecard (30 Tasks: 10 Frozen + 20 Blind, `temp=0.0`)
 
