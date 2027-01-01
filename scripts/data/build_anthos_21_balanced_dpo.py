@@ -42,7 +42,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
-OUT_DIR = Path("/Users/anthosintelligence/anthos/data/anthos_21_balanced_dpo")
+OUT_DIR = Path(__file__).resolve().parents[2] / "data" / "anthos_21_balanced_dpo"
 
 LEAN_SYSTEM = (
     "You are Anthos, a helpful, concise, local-first AI assistant with live web search, "
