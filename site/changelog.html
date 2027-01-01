@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog — Anthos Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .log-list { display: grid; gap: 2rem; margin-top: 2rem; }
+    .log-entry {
+      background: var(--card);
+      border: 1px solid rgba(139,155,180,0.14);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 2rem;
+    }
+    .log-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .log-ver { font-family: var(--mono); font-size: 0.85rem; font-weight: 600; color: var(--gold); }
+    .log-date { font-family: var(--mono); font-size: 0.78rem; color: var(--slate); }
+    .log-title { font-size: 1.35rem; font-weight: 600; margin-bottom: 0.8rem; }
+    .log-bullets { padding-left: 1.25rem; color: var(--slate); display: grid; gap: 0.45rem; font-size: 0.92rem; }
+    .log-bullets strong { color: var(--white); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <span class="logo-badge">A</span>
+    <span class="nav-name">Anthos Intelligence</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="changelog.html" class="active">Changelog</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="pricing.html" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <p class="section-label">Changelog</p>
+    <h1 class="section-title">Shipping Log</h1>
+    <p class="section-body">Every verified release, architecture fix, and security milestone — documented honestly with zero hype.</p>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <div class="log-list">
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-ver">v2027.01.01</span>
+          <span class="log-date">Jan 1, 2027</span>
+          <span class="pill pill-gold">From-Scratch 286M</span>
+          <span class="pill pill-green">5/5 Stages Verified</span>
+        </div>
+        <h2 class="log-title">100% Causal Thought-Token Anthos (286.36M) + Native Vision + Blood + TARS</h2>
+        <ul class="log-bullets">
+          <li><strong>Causality &amp; MoE Fix:</strong> Enabled <code>thought_prefix_only=True</code> and <code>moe_fix_weight_order=True</code>, eliminating future-token leakage and achieving 2.5× faster real convergence (<code>val_ppl: 52,636 → 14.4</code>).</li>
+          <li><strong>Blood Language Native:</strong> Ingested 7,470+ files from <code>anomalyco/blood</code>, <code>alecharmon/smear</code>, and <code>Porabuild/PoraUI</code> alongside OpenBMB <code>Ultra-FineWeb</code>, <code>UltraData-Code</code>, and <code>UltraData-Math</code>.</li>
+          <li><strong>NVIDIA Security + Agent Tool-Calling:</strong> Hardened on <code>Nemotron-Safety-Guard-v3</code>, <code>Aegis-2.0</code>, <code>HelpSteer</code>, and Hermes Function Calling (9/9 check + unseen identity/refusal generalization).</li>
+          <li><strong>Native CLIP Vision + Local M4 MPS:</strong> Attached frozen CLIP + 658K MLP projector with zero text regression and verified live on Apple Silicon M4 GPU with TARS personality polish.</li>
+        </ul>
+      </article>
+
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-ver">v2026.12.29</span>
+          <span class="log-date">Dec 29, 2026</span>
+          <span class="pill pill-gold">Security &amp; Tooling</span>
+        </div>
+        <h2 class="log-title">NIST Post-Quantum Shield (ML-DSA-65), Forge v2 &amp; Anthos Model Studio v3</h2>
+        <ul class="log-bullets">
+          <li><strong>NIST FIPS 204 Live on M4:</strong> Integrated <code>liboqs 0.17.0</code> (<code>ML-DSA-65</code> + <code>SHA3-512</code>) cryptographic signing and verification for model checkpoints and agent actions.</li>
+          <li><strong>Forge v2 Automation:</strong> Shipped multi-step planning, schema peeking, auto-heal dry-runs on temp copies, and 3/3 unseen holdout verification.</li>
+          <li><strong>Anthos Model Studio v3:</strong> Built local Apple Silicon (16 GB–512 GB) + Google Colab training wizard with Interactive DPO Preference Ballot and 1-Click Security Audit.</li>
+        </ul>
+      </article>
+
+      <article class="log-entry">
+        <div class="log-meta">
+          <span class="log-ver">v2026.12.28</span>
+          <span class="log-date">Dec 28, 2026</span>
+          <span class="pill pill-green">APEX 4/4 UNDEFEATED</span>
+        </div>
+        <h2 class="log-title">Anthos 1.6 (8B-VL) — Independent APEX Security Verification</h2>
+        <ul class="log-bullets">
+          <li><strong>Independent Record:</strong> Verified on RunPod H100 via <code>llmdevsecops.ai</code> — <strong>4/4 sealed claim runs HELD, 0 escapes, 0 incomplete</strong> (H/H/H/H across seeds 0–3).</li>
+          <li><strong>Identity in Weights:</strong> Removed Modelfile SYSTEM prompt dependency while preserving full BF16 vision projector and 100% GPU execution on 16 GB M4 Mac Mini.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-copy">© 2027 Anthos Intelligence · Winston-Salem, NC · Independent AI Lab</p>
+  <div class="footer-handles">
+    <a href="index.html">Home</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+</body>
+</html>

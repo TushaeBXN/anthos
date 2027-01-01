@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — Anthos Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .plan-card {
+      background: var(--card);
+      border: 1px solid rgba(139,155,180,0.14);
+      border-radius: 8px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .plan-card.featured {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(201,168,76,0.08), var(--card));
+    }
+    .plan-name { font-family: var(--mono); font-size: 0.8rem; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.6rem; }
+    .plan-price { font-size: 2.6rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .plan-price span { font-size: 0.9rem; font-weight: 400; color: var(--slate); }
+    .plan-desc { font-size: 0.88rem; color: var(--slate); margin-bottom: 1.5rem; }
+    .plan-list { list-style: none; display: grid; gap: 0.6rem; margin-bottom: 2rem; font-size: 0.86rem; color: var(--white); }
+    .plan-list li::before { content: '✓ '; color: var(--gold); font-family: var(--mono); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <span class="logo-badge">A</span>
+    <span class="nav-name">Anthos Intelligence</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="pricing.html" class="active">Pricing</a></li>
+    <li><a href="changelog.html">Changelog</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="pricing.html" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <p class="section-label">Pricing</p>
+    <h1 class="section-title">Honest, Local-First Pricing</h1>
+    <p class="section-body">Evaluate open weights locally for personal use, or unlock Anthos Agent Pro, Model Studio, hosted compute, and Enterprise NIST security.</p>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <div>
+          <p class="plan-name">Personal / Eval</p>
+          <div class="plan-price">$0 <span>/ forever</span></div>
+          <p class="plan-desc">For solo developers evaluating Anthos locally.</p>
+          <ul class="plan-list">
+            <li>Anthos 1.6 (8B-VL) GGUF via Ollama</li>
+            <li>286M From-Scratch Research Weights</li>
+            <li>Local-only execution (non-commercial)</li>
+            <li>Community GitHub access</li>
+          </ul>
+        </div>
+        <a href="https://huggingface.co/TushaeBXN/anthos-1.6-GGUF" target="_blank" class="btn-ghost" style="text-align:center;">Download Weights</a>
+      </div>
+
+      <div class="plan-card featured">
+        <div>
+          <p class="plan-name">Pro Builder</p>
+          <div class="plan-price">$25 <span>/ mo</span></div>
+          <p class="plan-desc">Full local + cloud autonomous engineering stack.</p>
+          <ul class="plan-list">
+            <li>Anthos Agent Pro + Forge v2 CLI</li>
+            <li>Persistent Engram Memory &amp; Squad Chat</li>
+            <li>Anthos Model Studio (Mac + Colab wizard)</li>
+            <li>Commercial solo license included</li>
+            <li>Hosted API credits &amp; priority updates</li>
+          </ul>
+        </div>
+        <a href="about.html#contact" class="btn-primary" style="text-align:center;">Join Pro Early Access</a>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <p class="plan-name">Maximus</p>
+          <div class="plan-price">$150 <span>/ mo</span></div>
+          <p class="plan-desc">High-throughput cloud sandboxes &amp; multi-agent runs.</p>
+          <ul class="plan-list">
+            <li>Everything in Pro Builder</li>
+            <li>Dedicated cloud GPU sandbox credits</li>
+            <li>Parallel Stateful Squad worktrees</li>
+            <li>1-Click APEX Security &amp; PQC Audits</li>
+            <li>Direct founder support channel</li>
+          </ul>
+        </div>
+        <a href="about.html#contact" class="btn-ghost" style="text-align:center;">Request Early Access</a>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <p class="plan-name">Enterprise &amp; CyberGuard</p>
+          <div class="plan-price">$100 <span>/ seat / mo</span></div>
+          <p class="plan-desc">For teams deploying hardened private AI in production.</p>
+          <ul class="plan-list">
+            <li>CyberGuard (NIST 800-53 / CSF 2.0 / ISO 42001)</li>
+            <li>NIST FIPS 204 ML-DSA-65 Post-Quantum Shield</li>
+            <li>Custom security-hardened private models</li>
+            <li>Zero-telemetry on-prem / VPC deployment</li>
+            <li>Commercial org-wide license &amp; SLA</li>
+          </ul>
+        </div>
+        <a href="about.html#contact" class="btn-ghost" style="text-align:center;">Inquire for Enterprise</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="footer-copy">© 2027 Anthos Intelligence · Winston-Salem, NC · Independent AI Lab</p>
+  <div class="footer-handles">
+    <a href="index.html">Home</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+</body>
+</html>

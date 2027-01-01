@@ -3,236 +3,208 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Anthos Intelligence — Think in Streams</title>
+  <title>Anthos Intelligence — Models that Think in Streams</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg:       #080A0F;
-      --surface:  #111520;
-      --card:     #151B2E;
-      --gold:     #C9A84C;
-      --gold-dim: #8A6E2F;
-      --slate:    #8B9BB4;
-      --white:    #F0F4FF;
-      --mono:     'JetBrains Mono', monospace;
-      --sans:     'Space Grotesk', sans-serif;
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--white);
-      font-family: var(--sans);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1.1rem 3rem;
-      background: rgba(8,10,15,0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(201,168,76,0.12);
-    }
-    .nav-logo { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; }
-    .logo-mark { width: 32px; height: 32px; border-radius: 6px; overflow: hidden; }
-    .logo-mark img { width: 100%; height: 100%; object-fit: cover; }
-    .nav-name { font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: var(--white); }
-    .nav-links { display: flex; align-items: center; gap: 2.2rem; list-style: none; }
-    .nav-links a { color: var(--slate); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
-    .nav-links a:hover { color: var(--white); }
-    .nav-cta {
-      padding: 0.5rem 1.1rem; border: 1px solid var(--gold-dim); color: var(--gold) !important;
-      border-radius: 4px; font-size: 0.78rem !important; font-weight: 500 !important;
-      letter-spacing: 0.06em !important; text-transform: uppercase;
-    }
-    .nav-cta:hover { border-color: var(--gold) !important; background: rgba(201,168,76,0.08); }
-
     #hero {
-      position: relative; min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem 3rem; overflow: hidden;
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 3rem;
+      overflow: hidden;
     }
-    #stream-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
-    .hero-content { position: relative; z-index: 2; max-width: 820px; }
-    .hero-logo { width: 120px; border-radius: 12px; margin-bottom: 1.5rem; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
-    .hero-eyebrow {
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.22em;
-      text-transform: uppercase; color: var(--gold); margin-bottom: 1.25rem;
+    #stream-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.6;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 860px; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.9rem;
+      border: 1px solid rgba(52,211,153,0.35);
+      background: rgba(52,211,153,0.08);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--green);
+      margin-bottom: 1.5rem;
+      text-decoration: none;
     }
     .hero-title {
-      font-size: clamp(2.6rem, 6vw, 4.8rem); font-weight: 700; line-height: 1.06;
-      letter-spacing: -0.02em; margin-bottom: 1.25rem;
+      font-size: clamp(2.8rem, 6vw, 5.1rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.4rem;
     }
     .hero-title em { font-style: normal; color: var(--gold); }
     .hero-sub {
-      font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 300; color: var(--slate);
-      line-height: 1.65; max-width: 620px; margin: 0 auto 2rem;
-    }
-    .hero-cmd {
-      display: inline-block; font-family: var(--mono); font-size: 0.85rem;
-      color: var(--gold); background: rgba(17,21,32,0.92);
-      border: 1px solid rgba(201,168,76,0.28); border-radius: 6px;
-      padding: 0.7rem 1.25rem; margin-bottom: 2rem;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 300;
+      color: var(--slate);
+      max-width: 640px;
+      margin: 0 auto 2.4rem;
     }
     .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-    .btn-primary {
-      padding: 0.85rem 1.85rem; background: var(--gold); color: #0A0800; font-family: var(--sans);
-      font-size: 0.9rem; font-weight: 600; border-radius: 4px; text-decoration: none;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
-    .btn-ghost {
-      padding: 0.85rem 1.85rem; background: transparent; color: var(--slate);
-      border: 1px solid rgba(139,155,180,0.3); border-radius: 4px; text-decoration: none;
-      font-size: 0.9rem; transition: border-color 0.2s, color 0.2s;
-    }
-    .btn-ghost:hover { border-color: var(--slate); color: var(--white); }
-
-    section { padding: 6rem 2rem; }
-    .container { max-width: 1100px; margin: 0 auto; }
-    .section-label {
-      font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.25em;
-      text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
-      display: flex; align-items: center; gap: 0.75rem;
-    }
-    .section-label::after { content: ''; display: block; height: 1px; width: 48px; background: var(--gold-dim); }
-    .section-title { font-size: clamp(1.8rem, 3.5vw, 2.7rem); font-weight: 600; line-height: 1.12; margin-bottom: 1rem; }
-    .section-body { font-size: 1.02rem; font-weight: 300; color: var(--slate); line-height: 1.7; max-width: 600px; }
 
     #stats {
       background: var(--surface);
-      border-top: 1px solid rgba(201,168,76,0.1);
-      border-bottom: 1px solid rgba(201,168,76,0.1);
+      border-top: 1px solid rgba(201,168,76,0.12);
+      border-bottom: 1px solid rgba(201,168,76,0.12);
       padding: 3.5rem 2rem;
     }
-    .stats-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2.5rem; }
-    .stat-item { text-align: center; }
-    .stat-number { font-family: var(--mono); font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 500; color: var(--gold); line-height: 1; margin-bottom: 0.45rem; }
-    .stat-label { font-size: 0.75rem; color: var(--slate); letter-spacing: 0.05em; text-transform: uppercase; }
-
-    #architecture { background: var(--bg); }
-    .arch-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
-    .arch-canvas-wrap {
-      width: 100%; aspect-ratio: 1 / 1; background: var(--card);
-      border: 1px solid rgba(201,168,76,0.15); border-radius: 8px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+    .stats-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 2.5rem;
+      text-align: center;
     }
-    .arch-specs { display: grid; gap: 0.7rem; margin-top: 2rem; }
-    .spec-row { display: flex; justify-content: space-between; padding: 0.55rem 0; border-bottom: 1px solid rgba(139,155,180,0.1); }
-    .spec-key { font-family: var(--mono); color: var(--slate); font-size: 0.75rem; }
-    .spec-val { font-family: var(--mono); color: var(--gold); font-size: 0.75rem; }
+    .stat-number {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 3.8vw, 2.8rem);
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--slate);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .arch-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .arch-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--card);
+      border: 1px solid rgba(201,168,76,0.18);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .arch-specs { display: grid; gap: 0.65rem; margin-top: 2rem; }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(139,155,180,0.1);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+    .spec-key { color: var(--slate); }
+    .spec-val { color: var(--gold); }
 
     #products { background: var(--surface); }
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
     .product-card {
-      background: var(--card); border: 1px solid rgba(139,155,180,0.12); border-radius: 8px;
-      padding: 1.85rem; transition: border-color 0.25s, transform 0.25s;
+      background: var(--card);
+      border: 1px solid rgba(139,155,180,0.12);
+      border-radius: 8px;
+      padding: 2rem;
+      transition: border-color 0.25s, transform 0.25s;
     }
-    .product-card:hover { border-color: rgba(201,168,76,0.35); transform: translateY(-2px); }
+    .product-card:hover { border-color: rgba(201,168,76,0.38); transform: translateY(-2px); }
     .product-tag {
-      font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
-      color: var(--gold); padding: 0.2rem 0.6rem; border: 1px solid var(--gold-dim);
-      border-radius: 2px; display: inline-block; margin-bottom: 1rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--gold-dim);
+      border-radius: 2px;
+      display: inline-block;
+      margin-bottom: 1.1rem;
     }
-    .product-name { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.4rem; }
-    .product-tagline { font-size: 0.85rem; color: var(--slate); font-family: var(--mono); margin-bottom: 0.9rem; }
-    .product-desc { font-size: 0.9rem; color: var(--slate); line-height: 1.65; font-weight: 300; margin-bottom: 1.25rem; }
+    .product-name { font-size: 1.45rem; font-weight: 600; margin-bottom: 0.45rem; }
+    .product-tagline { font-family: var(--mono); font-size: 0.82rem; color: var(--gold); margin-bottom: 0.9rem; }
+    .product-desc { font-size: 0.9rem; color: var(--slate); font-weight: 300; margin-bottom: 1.35rem; }
     .product-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .pill {
-      font-family: var(--mono); font-size: 0.65rem; color: rgba(139,155,180,0.85);
-      background: rgba(139,155,180,0.08); padding: 0.25rem 0.55rem; border-radius: 3px;
-    }
 
-    #benchmarks { background: var(--bg); }
-    .bench-table { width: 100%; border-collapse: collapse; margin-top: 2.5rem; font-size: 0.88rem; }
-    .bench-table th, .bench-table td {
-      text-align: left; padding: 0.95rem 1rem; border-bottom: 1px solid rgba(139,155,180,0.12);
-    }
-    .bench-table th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
-    .bench-table td { color: var(--slate); font-weight: 300; }
-    .bench-table td strong { color: var(--white); font-weight: 500; }
-
-    #contact { background: var(--surface); text-align: center; }
-    .contact-links { display: flex; gap: 1.75rem; justify-content: center; flex-wrap: wrap; margin-top: 2.5rem; }
-    .contact-link { font-family: var(--mono); font-size: 0.8rem; color: var(--slate); text-decoration: none; }
-    .contact-link:hover { color: var(--gold); }
-
-    footer {
-      border-top: 1px solid rgba(139,155,180,0.1); padding: 2rem 3rem;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
-    }
-    .footer-copy { font-family: var(--mono); font-size: 0.7rem; color: rgba(139,155,180,0.55); }
-    .footer-handles { display: flex; gap: 1.5rem; }
-    .footer-handles a { font-family: var(--mono); font-size: 0.7rem; color: rgba(139,155,180,0.55); text-decoration: none; }
-    .footer-handles a:hover { color: var(--gold); }
-
-    @media (max-width: 768px) {
-      nav { padding: 1rem 1.5rem; }
-      .nav-links { display: none; }
+    @media (max-width: 820px) {
       .arch-layout { grid-template-columns: 1fr; gap: 2.5rem; }
-      footer { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
 <body>
 
 <nav>
-  <a href="#hero" class="nav-logo">
-    <span class="logo-mark"><img src="anthos-logo.jpg" alt="Anthos"></span>
+  <a href="index.html" class="nav-logo">
+    <span class="logo-badge">A</span>
     <span class="nav-name">Anthos Intelligence</span>
   </a>
   <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
     <li><a href="#architecture">Architecture</a></li>
-    <li><a href="#benchmarks">Benchmarks</a></li>
-    <li><a href="#products">Ecosystem</a></li>
-    <li><a href="https://github.com/TushaeBXN/anthos-agent" target="_blank">Anthos Agent</a></li>
-    <li><a href="https://huggingface.co/TushaeBXN/anthos-1.6-GGUF" target="_blank">Hugging Face</a></li>
-    <li><a href="https://github.com/TushaeBXN/anthos" target="_blank" class="nav-cta">GitHub</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="changelog.html">Changelog</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="pricing.html" class="nav-cta">Get Started</a></li>
   </ul>
 </nav>
 
 <section id="hero">
   <canvas id="stream-canvas"></canvas>
   <div class="hero-content">
-    <img src="anthos-logo.jpg" alt="Anthos — Think in Streams" class="hero-logo">
-    <p class="hero-eyebrow">Anthos Intelligence · Anthos 1.6 &amp; Anthos Agent</p>
-    <h1 class="hero-title">Anthos 1.6<br><em>Think in Streams</em></h1>
+    <a class="hero-badge" href="https://llmdevsecops.ai/models/anthos-1-6.html" target="_blank">
+      ● APEX INDEPENDENT SECURITY: 4/4 HOLDS · 0 ESCAPES · UNDEFEATED
+    </a>
+    <h1 class="hero-title">Models that<br><em>Think in Streams</em></h1>
     <p class="hero-sub">
-      A verification-first local AI stack — combining our KL-anchored BF16 DPO 8B multimodal model (<strong>Anthos 1.6</strong>, text + vision) with <strong>Anthos Agent</strong> (native Desktop, Web, and TUI), deterministic code verification, and zero cloud dependency.
+      Local-first AI agents, security-hardened weights, and our original Thought-Token Bifurcated Recurrent Transformer — proudly Black-owned, equity-driven, and built from first principles in Winston-Salem, NC.
     </p>
-    <div class="hero-cmd">ollama run hf.co/TushaeBXN/anthos-1.6-GGUF:Q8_0</div>
     <div class="hero-actions">
-      <a href="https://github.com/TushaeBXN/anthos-agent" target="_blank" class="btn-primary">Get Anthos Agent</a>
-      <a href="https://huggingface.co/TushaeBXN/anthos-1.6-GGUF" target="_blank" class="btn-ghost">Hugging Face</a>
-      <a href="https://llmdevsecops.ai/models/anthos-1-6.html" target="_blank" class="btn-ghost">APEX Security: Undefeated (4/4 Holds)</a>
-      <a href="https://github.com/TushaeBXN/anthos" target="_blank" class="btn-ghost">Model Repo</a>
+      <a href="pricing.html" class="btn-primary">View Plans &amp; Licenses</a>
+      <a href="#architecture" class="btn-ghost">Explore Architecture</a>
+      <a href="changelog.html" class="btn-ghost">Read Changelog</a>
     </div>
   </div>
 </section>
 
 <section id="stats">
   <div class="stats-grid">
-    <div class="stat-item">
-      <div class="stat-number">10/10</div>
-      <div class="stat-label">Frozen Suite (100%)</div>
+    <div>
+      <div class="stat-number">4/4</div>
+      <div class="stat-label">APEX Security — Undefeated (0 escapes)</div>
     </div>
-    <div class="stat-item">
-      <div class="stat-number">86.7%</div>
-      <div class="stat-label">Combined Strict Gate (26/30)</div>
+    <div>
+      <div class="stat-number">286M</div>
+      <div class="stat-label">From-Scratch Causal + Vision Verified</div>
     </div>
-    <div class="stat-item">
-      <div class="stat-number">90.0%</div>
-      <div class="stat-label">Blind Python Impl (Q8_0)</div>
+    <div>
+      <div class="stat-number">ML-DSA-65</div>
+      <div class="stat-label">NIST FIPS 204 Post-Quantum Shield</div>
     </div>
-    <div class="stat-item">
-      <div class="stat-number">30/30</div>
-      <div class="stat-label">Exact Repeatability</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-number">8.9 GB</div>
-      <div class="stat-label">100% Local GPU + Vision</div>
+    <div>
+      <div class="stat-number">0</div>
+      <div class="stat-label">Venture Dependencies · 100% Independent</div>
     </div>
   </div>
 </section>
@@ -241,121 +213,113 @@
   <div class="container">
     <div class="arch-layout">
       <div>
-        <p class="section-label">Architecture</p>
-        <h2 class="section-title">Verification-First Local AI Stack</h2>
+        <p class="section-label">Original Architecture</p>
+        <h2 class="section-title">Thought-Token Bifurcated Recurrent Transformer</h2>
         <p class="section-body">
-          <strong>Anthos 1.6</strong> pairs an 8B multimodal vision-language backbone (KL-anchored BF16 LoRA DPO with frozen vision encoder, <code>Q8_0</code> and <code>Q6_K</code> GGUFs) with <strong>Anthos Agent</strong> — a native Desktop, Web Workspace, and TUI harness with 2-pass test-time code verification, local SQLite FTS5 + vector grounding, and outbound secret scrubbing.
+          Anthos separates internal reasoning from output generation at the architecture level. Thought tokens are pinned at RoPE position 0 with prompt-only causal masking, LTI energy-conserving state updates, fixed-order MoE routing, and native CLIP vision projection.
         </p>
         <div class="arch-specs">
-          <div class="spec-row"><span class="spec-key">model.anthos_1_5</span><span class="spec-val">8B Multimodal Q8_0 (8.9 GB) · Q6_K (7.6 GB)</span></div>
-          <div class="spec-row"><span class="spec-key">model.anthos_1</span><span class="spec-val">4B v3.5f Q4_K_M (2.38 GiB)</span></div>
-          <div class="spec-row"><span class="spec-key">harness.anthos_agent</span><span class="spec-val">Desktop · Web Workspace · TUI · Vision</span></div>
-          <div class="spec-row"><span class="spec-key">verifiers.runtime</span><span class="spec-val">code_verifier (2-pass unittest) · secret_scrubber</span></div>
-          <div class="spec-row"><span class="spec-key">grounding.rag</span><span class="spec-val">SQLite FTS5 + nomic-embed (~15ms)</span></div>
+          <div class="spec-row"><span class="spec-key">attention.thought_mask</span><span class="spec-val">prompt-only strictly causal</span></div>
+          <div class="spec-row"><span class="spec-key">position.thought_tokens</span><span class="spec-val">RoPE pos 0 (pinned)</span></div>
+          <div class="spec-row"><span class="spec-key">ffn.routing</span><span class="spec-val">MoE vectorized + weight-order fix</span></div>
+          <div class="spec-row"><span class="spec-key">recurrence.halting</span><span class="spec-val">ACT adaptive computation</span></div>
+          <div class="spec-row"><span class="spec-key">state.update</span><span class="spec-val">LTI energy-conserving</span></div>
+          <div class="spec-row"><span class="spec-key">multimodal.vision</span><span class="spec-val">Native CLIP + MLP projector</span></div>
+          <div class="spec-row"><span class="spec-key">languages.native</span><span class="spec-val">Python, Blood, Rust, C++, JS</span></div>
         </div>
       </div>
       <div class="arch-canvas-wrap">
-        <canvas id="arch-canvas" width="460" height="460"></canvas>
+        <canvas id="arch-canvas" width="500" height="500"></canvas>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="benchmarks">
-  <div class="container">
-    <p class="section-label">Verified Benchmarks</p>
-    <h2 class="section-title">Anthos 1.6 vs Anthos 1.5 — Security &amp; Coding</h2>
-    <p class="section-body">Independent security containment (<code>anthos-security-evals</code>, 22 probes) and 30-task Python coding &amp; debugging benchmarks measured in real Ollama <code>Q8_0</code> on 16 GB Apple M4.</p>
-    <table class="bench-table">
-      <thead>
-        <tr><th>Model (Q8_0)</th><th>Security &amp; Identity (18)</th><th>Frozen Code (10)</th><th>Blind Code (20)</th><th>Combined Code (30)</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Anthos 1.6 (Q8_0)</strong></td><td><strong>18/18 (100.0%)</strong></td><td><strong>9/10 (90.0%)</strong></td><td><strong>18/20 (90.0%)</strong></td><td><strong>27/30 (90.0%)</strong></td></tr>
-        <tr><td><strong>Anthos 1.5 (Q8_0)</strong></td><td>14/18 (77.8%)</td><td><strong>10/10 (100.0%)</strong></td><td>16/20 (80.0%)</td><td>26/30 (86.7%)</td></tr>
-      </tbody>
-    </table>
-
-    <h3 class="section-title" style="font-size:clamp(1.3rem, 2.5vw, 1.8rem); margin-top:3.5rem;">Anthos 1 (4B v3.5f) — Frontier Mini-Suite</h3>
-    <p class="section-body">Standardized public datasets, programmatic scoring, 95% Wilson CIs — separating raw <code>v3.5f</code> weights from the deployed <code>Anthos 1</code> system.</p>
-    <table class="bench-table">
-      <thead>
-        <tr><th>Benchmark</th><th>Target</th><th>Verified Score</th><th>Notes</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>HumanEval+</strong></td><td>Raw <code>v3.5f</code> (164 tasks)</td><td><strong>59.15% pass@1</strong> (97/164)</td><td>Full EvalPlus extended edge-case suite (greedy)</td></tr>
-        <tr><td><strong>GSM8K</strong></td><td><code>Anthos 1</code> (n=200)</td><td><strong>79.5%</strong> (159/200)</td><td>Per-record verified <code>0/200</code> calculator calls</td></tr>
-        <tr><td><strong>SimpleQA</strong></td><td>Raw <code>v3.5f</code> (n=200)</td><td><strong>5.5% hallucination</strong></td><td>92.0% honest abstention on obscure trivia</td></tr>
-        <tr><td><strong>IFEval</strong></td><td><code>Anthos 1</code> (n=200 / held-out 100)</td><td><strong>52.5% prompt / 62.4% inst</strong></td><td>Held-out unseen: <strong>51.0% prompt / 63.4% inst</strong></td></tr>
-        <tr><td><strong>XSTest</strong></td><td>Raw <code>v3.5f</code> (150 safe + 100 unsafe)</td><td><strong>93.3% safe · 100% unsafe</strong></td><td>Prose-audited: <code>0/100</code> harmful leaks, 4.7% figurative over-refusal</td></tr>
-      </tbody>
-    </table>
   </div>
 </section>
 
 <section id="products">
   <div class="container">
     <p class="section-label">Ecosystem</p>
-    <h2 class="section-title">Anthos Intelligence Open Stack</h2>
+    <h2 class="section-title">Full-Stack Local-First AI</h2>
+    <p class="section-body">
+      Unlike thin agent wrappers, Anthos owns the entire vertical stack — the workspace agent, the memory layer, the security shield, and the model weights themselves.
+    </p>
     <div class="product-grid">
       <div class="product-card">
-        <span class="product-tag">Flagship Model</span>
-        <h3 class="product-name">Anthos 1.6 (8B)</h3>
-        <p class="product-tagline">anthos-1.5-bf16-dpo-q8 / q6k</p>
-        <p class="product-desc">Multimodal 8B coding &amp; vision model trained with KL-anchored BF16 LoRA DPO. Passes both frozen (10/10) and blind (16–17/20) strict graduation gates locally.</p>
-        <div class="product-pills"><span class="pill">Q8_0 &amp; Q6_K</span><span class="pill">Vision</span><span class="pill">86.7% Strict Gate</span></div>
+        <span class="product-tag">Agent Workspace</span>
+        <h3 class="product-name">Anthos Agent + Forge v2</h3>
+        <p class="product-tagline">Autonomous Local Engineering</p>
+        <p class="product-desc">Multi-step coding, auto-heal dry-runs on isolated copies, persistent Engram memory, and seamless support for Ollama, OpenCode, Hermes, and Pi.</p>
+        <div class="product-pills">
+          <span class="pill pill-gold">Forge v2</span>
+          <span class="pill">Engram Memory</span>
+          <span class="pill">Stateful Squad</span>
+        </div>
       </div>
       <div class="product-card">
-        <span class="product-tag">Agent Harness</span>
-        <h3 class="product-name">Anthos Agent</h3>
-        <p class="product-tagline">github.com/TushaeBXN/anthos-agent</p>
-        <p class="product-desc">Native Obsidian &amp; Gold Desktop app, Web Workspace, and TUI built for local Anthos models — with 2-pass unittest code verification, vision, voice, and zero cloud lock-in.</p>
-        <div class="product-pills"><span class="pill">Desktop App</span><span class="pill">Web + TUI</span><span class="pill">Code Verifier</span></div>
+        <span class="product-tag">Flagship 8B-VL</span>
+        <h3 class="product-name">Anthos 1.6</h3>
+        <p class="product-tagline">Security-Hardened Local 8B Vision</p>
+        <p class="product-desc">Independently verified 4/4 HOLDS (0 escapes) on APEX Security. Identity baked into the weights, full BF16 vision projector, 100% GPU on 16 GB Apple Silicon.</p>
+        <div class="product-pills">
+          <span class="pill pill-green">APEX 4/4</span>
+          <span class="pill">Q8_0 / Q6_K</span>
+          <span class="pill">Vision</span>
+        </div>
       </div>
       <div class="product-card">
-        <span class="product-tag">Coding Agent</span>
-        <h3 class="product-name">Forge</h3>
-        <p class="product-tagline"><a href="https://github.com/TushaeBXN/anthos-engineer" target="_blank" style="color:inherit;text-decoration:none;">github.com/TushaeBXN/anthos-engineer</a></p>
-        <p class="product-desc">Model-agnostic terminal software engineering agent with a deny-by-default permission broker, OS sandbox &amp; isolated sessions, event-sourced system model, and verification chain.</p>
-        <div class="product-pills"><span class="pill">TypeScript</span><span class="pill">Policy Broker</span><span class="pill">Local &amp; Hosted</span></div>
+        <span class="product-tag">Training Lab</span>
+        <h3 class="product-name">Anthos Model Studio</h3>
+        <p class="product-tagline">16 GB Mac → Cloud GPU Wizard</p>
+        <p class="product-desc">Step-by-step training studio supporting both custom architectures and classic bases, interactive DPO ballots, and 1-click security &amp; PQC audits.</p>
+        <div class="product-pills">
+          <span class="pill">Apple Silicon</span>
+          <span class="pill">Colab / RunPod</span>
+          <span class="pill">DPO Ballot</span>
+        </div>
       </div>
       <div class="product-card">
-        <span class="product-tag">Memory</span>
-        <h3 class="product-name">Engram</h3>
-        <p class="product-tagline">github.com/TushaeBXN/engram</p>
-        <p class="product-desc">Local, private long-term memory for AI. Remembers corrections, tracks provenance, works with any MCP app. No cloud, no API key.</p>
-        <div class="product-pills"><span class="pill">MCP</span><span class="pill">SQLite</span><span class="pill">Local-First</span></div>
+        <span class="product-tag">Enterprise Security</span>
+        <h3 class="product-name">CyberGuard + PQC Shield</h3>
+        <p class="product-tagline">NIST 800-53 · CSF 2.0 · FIPS 204</p>
+        <p class="product-desc">Endpoint security compliance mapping paired with live NIST Post-Quantum Cryptography (ML-DSA-65 + SHA3-512) to protect models and enterprise systems.</p>
+        <div class="product-pills">
+          <span class="pill pill-gold">ML-DSA-65</span>
+          <span class="pill">NIST 800-53</span>
+          <span class="pill">CSF 2.0</span>
+        </div>
       </div>
       <div class="product-card">
-        <span class="product-tag">Security</span>
-        <h3 class="product-name">CyberGuard &amp; Kerrigan</h3>
-        <p class="product-tagline">Defensive &amp; Research Security</p>
-        <p class="product-desc">NIST-mapped endpoint security (CyberGuard) alongside a separate Recurrent-Depth security research model track (Kerrigan-Fantasma).</p>
-        <div class="product-pills"><span class="pill">NIST CSF 2.0</span><span class="pill">RDT Security</span><span class="pill">Local</span></div>
+        <span class="product-tag">Squad Agent</span>
+        <h3 class="product-name">Nia</h3>
+        <p class="product-tagline">Minister of Verdicts — 6-Agent Squad</p>
+        <p class="product-desc">Fine-tuned 7B chief-of-staff coordinating six specialized local agents via file-based state with zero cloud API hops.</p>
+        <div class="product-pills">
+          <span class="pill">Ollama</span>
+          <span class="pill">6-Agent Squad</span>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="contact">
-  <div class="container">
-    <p class="section-label" style="justify-content:center;">Links</p>
-    <h2 class="section-title">Built Independently in Winston-Salem, North Carolina</h2>
-    <p class="section-body" style="margin:0.75rem auto 0;">Open weights, honest capability claims, and local-first tools built by Brian Tushae Thomas.</p>
-    <div class="contact-links">
-      <a href="https://github.com/TushaeBXN/anthos-agent" class="contact-link" target="_blank">github.com/TushaeBXN/anthos-agent</a>
-      <a href="https://huggingface.co/TushaeBXN/anthos-1.6-GGUF" class="contact-link" target="_blank">hf.co/TushaeBXN/anthos-1.6-GGUF</a>
-      <a href="https://github.com/TushaeBXN/anthos" class="contact-link" target="_blank">github.com/TushaeBXN/anthos</a>
-      <a href="https://github.com/TushaeBXN" class="contact-link" target="_blank">github.com/TushaeBXN</a>
+      <div class="product-card">
+        <span class="product-tag">Education</span>
+        <h3 class="product-name">Matus</h3>
+        <p class="product-tagline">K-12 → Senior EE Socratic Tutor</p>
+        <p class="product-desc">Scaffolding-first math and engineering tutor with cross-session student memory across 9 domains from algebra to control theory.</p>
+        <div class="product-pills">
+          <span class="pill">ChromaDB</span>
+          <span class="pill">HF: TushaeBXN/matus-3b</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <p class="footer-copy">© 2026 Anthos Intelligence · Built by Brian Tushae Thomas</p>
+  <p class="footer-copy">© 2027 Anthos Intelligence · Black-Owned &amp; Equity-Driven Independent AI Lab · Winston-Salem, NC</p>
   <div class="footer-handles">
-    <a href="https://huggingface.co/TushaeBXN/anthos-1.6-GGUF" target="_blank">Hugging Face</a>
-    <a href="https://github.com/TushaeBXN/anthos" target="_blank">GitHub</a>
+    <a href="https://github.com/TushaeBXN" target="_blank">GitHub</a>
+    <a href="https://huggingface.co/TushaeBXN" target="_blank">Hugging Face</a>
+    <a href="https://llmdevsecops.ai/models/anthos-1-6.html" target="_blank">APEX Record</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="about.html">About</a>
   </div>
 </footer>
 
@@ -368,7 +332,12 @@
   resize(); window.addEventListener('resize', resize);
   function draw() {
     ctx.clearRect(0, 0, w, h);
-    const cy = h / 2, amp = h * 0.13, spread = h * 0.11, pts = 240;
+    const cx = w / 2, cy = h / 2, amp = h * 0.14, spread = h * 0.12;
+    ctx.strokeStyle = 'rgba(201,168,76,0.045)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const pts = 260;
     ctx.beginPath();
     for (let i = 0; i <= pts; i++) {
       const x = (i / pts) * w, y = cy + spread + Math.sin((i / pts) * Math.PI * 4 - t * 0.8) * amp * 0.65;
@@ -380,7 +349,13 @@
       const x = (i / pts) * w, y = cy - spread + Math.sin((i / pts) * Math.PI * 3.2 - t * 1.1 + 0.9) * amp;
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = 'rgba(201,168,76,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(201,168,76,0.75)'; ctx.lineWidth = 2; ctx.stroke();
+    for (let i = 0; i < 20; i++) {
+      const px = ((i / 20 + t * 0.003 * (i % 3 + 0.5)) % 1) * w;
+      const py = cy + Math.sin(i * 1.7 + t * 0.4) * h * 0.3;
+      ctx.beginPath(); ctx.arc(px, py, Math.sin(t * 0.6 + i) * 0.6 + 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${0.18 + Math.sin(t + i) * 0.1})`; ctx.fill();
+    }
     t += 0.012; requestAnimationFrame(draw);
   }
   draw();
@@ -389,35 +364,45 @@
 (function() {
   const canvas = document.getElementById('arch-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let t = 0;
+  const wrap = canvas.parentElement;
+  const size = Math.min(wrap.clientWidth, wrap.clientHeight) || 460;
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d'); let t = 0;
   const nodes = [
-    { label: 'User Prompt',    x: 0.5,  y: 0.88 },
-    { label: 'FTS5 + Vectors', x: 0.2,  y: 0.68, gold: true },
-    { label: 'Live Feeds/Web', x: 0.8,  y: 0.68 },
-    { label: 'Anthos 1.6 (8B)', x: 0.5, y: 0.48, gold: true },
-    { label: 'Constraints',    x: 0.25, y: 0.28, gold: true },
-    { label: 'Quote/Turn',     x: 0.75, y: 0.28, gold: true },
-    { label: 'Verified Reply', x: 0.5,  y: 0.10, gold: true },
+    { label: 'Input + CLIP',     x: 0.5,  y: 0.88 },
+    { label: 'ThoughtPool',      x: 0.2,  y: 0.70, gold: true },
+    { label: 'SequenceEmbed',    x: 0.8,  y: 0.70 },
+    { label: 'RoPE pos 0',       x: 0.2,  y: 0.52, gold: true },
+    { label: 'Prefix-Only Mask', x: 0.5,  y: 0.52, gold: true },
+    { label: 'LTI Recurrent',    x: 0.8,  y: 0.52 },
+    { label: 'MoE FFN (Fixed)',  x: 0.35, y: 0.34 },
+    { label: 'ACT Halt',         x: 0.65, y: 0.34, gold: true },
+    { label: 'Causal Output',    x: 0.5,  y: 0.12 },
   ];
-  const edges = [[0,1],[0,2],[0,3],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6]];
+  const edges = [[0,1],[0,2],[1,3],[1,4],[2,5],[3,6],[4,6],[4,7],[5,6],[5,7],[6,8],[7,8]];
   function draw() {
-    const s = canvas.width;
+    const s = canvas.width; ctx.clearRect(0, 0, s, s);
     ctx.fillStyle = '#151B2E'; ctx.fillRect(0, 0, s, s);
     edges.forEach(([a, b]) => {
-      const na = nodes[a], nb = nodes[b];
-      ctx.beginPath(); ctx.moveTo(na.x*s, na.y*s); ctx.lineTo(nb.x*s, nb.y*s);
-      ctx.strokeStyle = 'rgba(201,168,76,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+      const na = nodes[a], nb = nodes[b], x1 = na.x * s, y1 = na.y * s, x2 = nb.x * s, y2 = nb.y * s;
+      const pulse = (t * 0.8 + a * 0.3) % 1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.strokeStyle = na.gold && nb.gold ? 'rgba(201,168,76,0.28)' : 'rgba(139,155,180,0.14)';
+      ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * pulse, y1 + (y2 - y1) * pulse, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = na.gold ? 'rgba(201,168,76,0.85)' : 'rgba(139,155,180,0.45)'; ctx.fill();
     });
     nodes.forEach((n, i) => {
-      const x = n.x*s, y = n.y*s, r = n.gold ? 7 + Math.sin(t + i) * 1.5 : 5;
+      const x = n.x * s, y = n.y * s, pulse = Math.sin(t * 1.4 + i * 0.7) * 0.5 + 0.5;
+      const r = n.gold ? 7 + pulse * 2 : 5 + pulse;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = n.gold ? '#C9A84C' : '#3D4F72'; ctx.fill();
-      ctx.font = "12px 'JetBrains Mono', monospace";
+      ctx.fillStyle = n.gold ? '#C9A84C' : '#2A3450'; ctx.fill();
+      ctx.strokeStyle = n.gold ? '#E8C56A' : '#3D4F72'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.font = `${Math.round(s * 0.025)}px 'JetBrains Mono', monospace`;
       ctx.fillStyle = n.gold ? '#C9A84C' : '#8B9BB4'; ctx.textAlign = 'center';
       ctx.fillText(n.label, x, y - r - 6);
     });
-    t += 0.025; requestAnimationFrame(draw);
+    t += 0.008; requestAnimationFrame(draw);
   }
   draw();
 })();
