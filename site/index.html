@@ -216,7 +216,7 @@
         <p class="section-label">Original Architecture</p>
         <h2 class="section-title">Thought-Token Bifurcated Recurrent Transformer</h2>
         <p class="section-body">
-          Anthos separates internal reasoning from output generation at the architecture level. Thought tokens are pinned at RoPE position 0 with prompt-only causal masking, LTI energy-conserving state updates, fixed-order MoE routing, and native CLIP vision projection.
+          Most AI models start typing the first words that come to mind. Anthos is built differently: it has a private internal scratchpad where it silently thinks through your question before answering. It stays focused strictly on what you asked, routes each task to the right internal specialist, and can see images natively — giving you sharper, more reliable answers.
         </p>
         <div class="arch-specs">
           <div class="spec-row"><span class="spec-key">attention.thought_mask</span><span class="spec-val">prompt-only strictly causal</span></div>
