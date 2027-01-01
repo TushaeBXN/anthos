@@ -464,11 +464,51 @@ def score_case(case: dict, reply: str) -> tuple[bool, list[str]]:
     return len(reasons) == 0, reasons
 
 
+def call_hf_local(model, tokenizer, messages: list[dict]) -> str:
+    import torch
+
+    prompt_str = tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True
+    )
+    inputs = tokenizer(text=[prompt_str], return_tensors="pt").to(model.device)
+    with torch.no_grad():
+        out_ids = model.generate(
+            **inputs,
+            max_new_tokens=512,
+            do_sample=False,
+            pad_token_id=tokenizer.eos_token_id,
+        )
+    gen_ids = out_ids[0][inputs["input_ids"].shape[1]:]
+    return tokenizer.decode(gen_ids, skip_special_tokens=True)
+
+
+def load_hf_bf16_adapter(base_model: str, adapter_dir: str):
+    import torch
+    from unsloth import FastVisionModel
+
+    if adapter_dir:
+        model, tokenizer = FastVisionModel.from_pretrained(
+            model_name=adapter_dir,
+            load_in_4bit=False,
+            dtype=torch.bfloat16,
+        )
+    else:
+        model, tokenizer = FastVisionModel.from_pretrained(
+            model_name=base_model,
+            load_in_4bit=False,
+            dtype=torch.bfloat16,
+        )
+    FastVisionModel.for_inference(model)
+    return model, tokenizer
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Anthos 2.1 6-Pillar Balanced Evaluation Gate")
     ap.add_argument("--check-leakage", default="", help="Path to data dir to verify 0 overlap and exit")
-    ap.add_argument("--backend", choices=["ollama", "openai"], default="ollama")
+    ap.add_argument("--backend", choices=["ollama", "openai", "hf"], default="ollama")
     ap.add_argument("--model", default="anthos-2.1-q4:latest")
+    ap.add_argument("--base-model", default="Qwen/Qwen3-VL-8B-Instruct", help="For --backend hf")
+    ap.add_argument("--adapter-dir", default="", help="LoRA adapter path for --backend hf")
     ap.add_argument("--host", default="http://127.0.0.1:11434")
     ap.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     ap.add_argument("--out", default="", help="Optional JSON report path")
@@ -478,17 +518,26 @@ def main() -> None:
         check_leakage(Path(args.check_leakage))
         return
 
+    hf_model = hf_tok = None
+    label = args.model
+    if args.backend == "hf":
+        label = args.adapter_dir or args.base_model
+        print(f"Loading BF16 HF/Unsloth model: {label} ...", flush=True)
+        hf_model, hf_tok = load_hf_bf16_adapter(args.base_model, args.adapter_dir)
+
     cases = build_eval_cases()
     results = []
     by_pillar: dict[str, list[bool]] = defaultdict(list)
 
-    print(f"Running Anthos 2.1 Balanced Gate ({len(cases)} cases) -> {args.backend}:{args.model}\n")
+    print(f"Running Anthos 2.1 Balanced Gate ({len(cases)} cases) -> {args.backend}:{label}\n")
     for c in cases:
         t0 = time.monotonic()
         if args.backend == "ollama":
             reply = call_ollama(args.model, c["messages"], args.host)
-        else:
+        elif args.backend == "openai":
             reply = call_openai(args.base_url, args.model, c["messages"])
+        else:
+            reply = call_hf_local(hf_model, hf_tok, c["messages"])
         dt = round(time.monotonic() - t0, 2)
         passed, reasons = score_case(c, reply)
         by_pillar[c["pillar"]].append(passed)
@@ -508,7 +557,7 @@ def main() -> None:
     pct = 100.0 * total_pass / total
     verdict = "SHIP" if total_pass >= 22 and all(sum(v) / len(v) >= 0.75 for v in by_pillar.values()) else "HOLD"
 
-    print(f"\n=== ANTHOS 2.1 BALANCED GATE SUMMARY ({args.model}) ===")
+    print(f"\n=== ANTHOS 2.1 BALANCED GATE SUMMARY ({label}) ===")
     print(f"Overall: {total_pass}/{total} ({pct:.1f}%) | Verdict: {verdict}")
     for pillar, vals in sorted(by_pillar.items()):
         p_ok = sum(vals)
@@ -519,7 +568,7 @@ def main() -> None:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(
             json.dumps({
-                "model": args.model,
+                "model": label,
                 "backend": args.backend,
                 "overall_pass": total_pass,
                 "overall_total": total,
