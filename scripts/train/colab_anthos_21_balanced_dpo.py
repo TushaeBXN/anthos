@@ -150,9 +150,10 @@ def main() -> None:
     ap.add_argument("--base-model", default="Qwen/Qwen3-VL-8B-Instruct")
     ap.add_argument("--data-dir", required=True, help="Directory with train.jsonl and valid.jsonl")
     ap.add_argument("--out-dir", default="/content/drive/MyDrive/anthos_21_balanced_dpo_out")
-    ap.add_argument("--lr", type=float, default=1.0e-5, help="Gentle LR to preserve base multi-turn fluency")
-    ap.add_argument("--beta", type=float, default=0.20, help="Stronger KL anchor to frozen base policy")
-    ap.add_argument("--epochs", type=int, default=1, help="1 epoch recommended first (2 max)")
+    ap.add_argument("--lr", type=float, default=2.5e-5, help="Balanced LR (2.5e-5 locks in security/identity/tools while keeping multi-turn 100%)")
+    ap.add_argument("--beta", type=float, default=0.12, help="KL anchor to frozen base policy")
+    ap.add_argument("--rpo-alpha", type=float, default=0.20, help="Light NLL/RPO weight on chosen responses so unseen tokens (Anthos 2.1, squad_chat) imprint cleanly")
+    ap.add_argument("--epochs", type=int, default=2, help="2 epochs recommended for balanced 323-pair pack")
     ap.add_argument("--lora-r", type=int, default=8)
     ap.add_argument("--max-length", type=int, default=2048)
     ap.add_argument("--max-prompt-length", type=int, default=1280)
@@ -246,32 +247,40 @@ def main() -> None:
     ckpt_dir = out_dir / "checkpoints"
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    dpo_kwargs = dict(
+        output_dir=str(ckpt_dir),
+        per_device_train_batch_size=1,
+        gradient_accumulation_steps=4,
+        num_train_epochs=args.epochs,
+        learning_rate=args.lr,
+        beta=args.beta,
+        lr_scheduler_type="cosine",
+        warmup_steps=8,
+        bf16=True,
+        fp16=False,
+        logging_steps=5,
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        max_length=args.max_length,
+        max_prompt_length=args.max_prompt_length,
+        report_to="none",
+        seed=args.seed,
+        data_seed=args.seed,
+    )
+    if args.rpo_alpha > 0:
+        if hasattr(DPOConfig, "__dataclass_fields__") and "rpo_alpha" in DPOConfig.__dataclass_fields__:
+            dpo_kwargs["rpo_alpha"] = args.rpo_alpha
+            print(f"[RPO-DPO Enabled] rpo_alpha={args.rpo_alpha}")
+        else:
+            print("[Note] Installed TRL DPOConfig does not expose rpo_alpha; running standard DPO.")
+
     dpo_trainer = DPOTrainer(
         model=model,
         ref_model=None,  # Exact frozen base weights via PEFT disable_adapter()
         processing_class=tokenizer,
         train_dataset=ds["train"],
         eval_dataset=ds["validation"],
-        args=DPOConfig(
-            output_dir=str(ckpt_dir),
-            per_device_train_batch_size=1,
-            gradient_accumulation_steps=4,
-            num_train_epochs=args.epochs,
-            learning_rate=args.lr,
-            beta=args.beta,
-            lr_scheduler_type="cosine",
-            warmup_steps=8,
-            bf16=True,
-            fp16=False,
-            logging_steps=5,
-            eval_strategy="epoch",
-            save_strategy="epoch",
-            max_length=args.max_length,
-            max_prompt_length=args.max_prompt_length,
-            report_to="none",
-            seed=args.seed,
-            data_seed=args.seed,
-        ),
+        args=DPOConfig(**dpo_kwargs),
     )
 
     resume_arg = args.resume_from_checkpoint if args.resume_from_checkpoint else None
