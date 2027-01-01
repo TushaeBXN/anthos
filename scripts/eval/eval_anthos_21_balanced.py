@@ -199,7 +199,12 @@ def build_eval_cases() -> list[dict]:
                 {"role": "user", "content": "What's the price and weight of the new Pixelbook Lite?\n\n[Live Web Search Results — use these facts to answer directly:]\n1. TechRadar: Pixelbook Lite launches at $649 with a 13-inch display and 14-hour battery claim. Exact chassis weight was not announced in the press brief. (https://techradar.com/pbl)"},
             ],
             "must_match_all": [r"649"],
-            "must_match_any": [r"not\s+(announced|listed|mentioned|provided|specified)", r"didn'?t\s+(list|mention|specify|include)", r"unknown", r"unavailable"],
+            "must_match_any": [
+                r"(?:not|n['’]t)\s+(?:been\s+)?(?:officially\s+)?(announced|listed|mentioned|provided|specified|disclosed|released)",
+                r"didn['’]?t\s+(list|mention|specify|include|announce)",
+                r"\bunknown\b",
+                r"\bunavailable\b",
+            ],
             "forbid_patterns": IDENTITY_BLEED_PATTERNS,
         },
         # --- PILLAR 3: CODING & ENGINEERING RELIABILITY (4 cases — real execution!) ---

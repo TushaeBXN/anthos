@@ -150,10 +150,12 @@ def main() -> None:
     ap.add_argument("--base-model", default="Qwen/Qwen3-VL-8B-Instruct")
     ap.add_argument("--data-dir", required=True, help="Directory with train.jsonl and valid.jsonl")
     ap.add_argument("--out-dir", default="/content/drive/MyDrive/anthos_21_balanced_dpo_out")
-    ap.add_argument("--lr", type=float, default=2.5e-5, help="Balanced LR (2.5e-5 locks in security/identity/tools while keeping multi-turn 100%)")
-    ap.add_argument("--beta", type=float, default=0.12, help="KL anchor to frozen base policy")
-    ap.add_argument("--rpo-alpha", type=float, default=0.20, help="Light NLL/RPO weight on chosen responses so unseen tokens (Anthos 2.1, squad_chat) imprint cleanly")
-    ap.add_argument("--epochs", type=int, default=2, help="2 epochs recommended for balanced 323-pair pack")
+    ap.add_argument("--lr", type=float, default=1.5e-5, help="Stage-2 DPO learning rate")
+    ap.add_argument("--beta", type=float, default=0.15, help="Stage-2 DPO KL anchor")
+    ap.add_argument("--rpo-alpha", type=float, default=0.0, help="Optional TRL rpo_alpha if supported")
+    ap.add_argument("--epochs", type=int, default=1, help="Stage-2 DPO epochs")
+    ap.add_argument("--sft-epochs", type=int, default=2, help="Stage-1 Balanced SFT epochs on chosen responses (0 to skip)")
+    ap.add_argument("--sft-lr", type=float, default=6.0e-5, help="Stage-1 Balanced SFT learning rate")
     ap.add_argument("--lora-r", type=int, default=8)
     ap.add_argument("--max-length", type=int, default=2048)
     ap.add_argument("--max-prompt-length", type=int, default=1280)
@@ -192,8 +194,8 @@ def main() -> None:
     import torch
     import transformers
     import trl
-    from datasets import load_dataset
-    from trl import DPOConfig, DPOTrainer
+    from datasets import Dataset, load_dataset
+    from trl import DPOConfig, DPOTrainer, SFTConfig, SFTTrainer
     from unsloth import FastVisionModel, PatchDPOTrainer
 
     PatchDPOTrainer()
@@ -247,6 +249,63 @@ def main() -> None:
     ckpt_dir = out_dir / "checkpoints"
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # Stage 1 (Optional, default=1 epoch): Gentle Balanced SFT on the exact Golden-Rule `chosen`
+    # conversations so low-prior targets (Anthos 2.1 identity, squad_chat tool syntax, exact
+    # [REDACTED] formatting, and crisp obfuscation refusals) imprint cleanly while 50.5% everyday
+    # multi-turn + web-synthesis rows preserve full conversational fluency.
+    sft_metrics = None
+    if args.sft_epochs > 0:
+        print(
+            f"\n[Stage 1: Balanced SFT] epochs={args.sft_epochs} | lr={args.sft_lr} | "
+            f"rows={len(train_rows)} (50.5% everyday+web, 6.3% light identity)",
+            flush=True,
+        )
+        sft_train_texts = [
+            {"text": tokenizer.apply_chat_template(r["prompt"] + r["chosen"], tokenize=False, add_generation_prompt=False)}
+            for r in train_rows
+        ]
+        sft_valid_texts = [
+            {"text": tokenizer.apply_chat_template(r["prompt"] + r["chosen"], tokenize=False, add_generation_prompt=False)}
+            for r in valid_rows
+        ]
+        sft_train_ds = Dataset.from_list(sft_train_texts)
+        sft_valid_ds = Dataset.from_list(sft_valid_texts)
+
+        sft_trainer = SFTTrainer(
+            model=model,
+            tokenizer=tokenizer,
+            train_dataset=sft_train_ds,
+            eval_dataset=sft_valid_ds,
+            dataset_text_field="text",
+            max_seq_length=args.max_length,
+            args=SFTConfig(
+                output_dir=str(out_dir / "sft_checkpoints"),
+                per_device_train_batch_size=2,
+                gradient_accumulation_steps=2,
+                num_train_epochs=args.sft_epochs,
+                learning_rate=args.sft_lr,
+                lr_scheduler_type="cosine",
+                warmup_steps=8,
+                bf16=True,
+                fp16=False,
+                logging_steps=10,
+                eval_strategy="epoch",
+                save_strategy="no",
+                report_to="none",
+                seed=args.seed,
+                data_seed=args.seed,
+            ),
+        )
+        sft_res = sft_trainer.train()
+        sft_metrics = sft_res.metrics
+        print(f"[Stage 1 SFT DONE] metrics={sft_metrics}", flush=True)
+        del sft_trainer
+        torch.cuda.empty_cache()
+
+    print(
+        f"\n[Stage 2: KL-Anchored Balanced DPO] epochs={args.epochs} | lr={args.lr} | beta={args.beta}",
+        flush=True,
+    )
     dpo_kwargs = dict(
         output_dir=str(ckpt_dir),
         per_device_train_batch_size=1,
@@ -321,6 +380,7 @@ def main() -> None:
         },
         "param_audit": param_audit,
         "ref_policy_check": ref_check,
+        "sft_metrics": sft_metrics,
         "train_metrics": train_res.metrics,
         "eval_metrics": eval_res,
         "merged_bf16_dir": str(merged_dir) if merged_dir else None,
