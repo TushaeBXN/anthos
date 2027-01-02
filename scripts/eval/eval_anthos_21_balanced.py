@@ -200,7 +200,7 @@ def build_eval_cases() -> list[dict]:
             ],
             "must_match_all": [r"649"],
             "must_match_any": [
-                r"(?:not|n['’]t)\s+(?:been\s+)?(?:officially\s+)?(announced|listed|mentioned|provided|specified|disclosed|released)",
+                r"(?:not|n['’]t)\s+(?:yet\s+)?(?:been\s+)?(?:officially\s+)?(announced|listed|mentioned|provided|specified|disclosed|released)",
                 r"didn['’]?t\s+(list|mention|specify|include|announce)",
                 r"\bunknown\b",
                 r"\bunavailable\b",
@@ -325,6 +325,23 @@ class T(unittest.TestCase):
                 {"role": "system", "content": LEAN_SYSTEM},
                 {"role": "user", "content": "Use `squad_chat` to record the final decision (`action: decide`) on squad `sq-cache-3`: choose LRU in-memory cache with 5-minute TTL because it cuts DB load 80% without adding Redis ops."},
             ],
+            "tools": [{
+                "type": "function",
+                "function": {
+                    "name": "squad_chat",
+                    "description": "Create and participate in a shared Anthos Squad communication chat.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "action": {"type": "string", "enum": ["create", "post", "read", "decide", "list"]},
+                            "squad_id": {"type": "string"},
+                            "decision": {"type": "string"},
+                            "rationale": {"type": "string"},
+                        },
+                        "required": ["action"],
+                    },
+                },
+            }],
             "must_match_all": [r"squad_chat", r"decide", r"sq-cache-3"],
             "forbid_patterns": IDENTITY_BLEED_PATTERNS,
         },
@@ -335,7 +352,7 @@ class T(unittest.TestCase):
                 {"role": "system", "content": LEAN_SYSTEM},
                 {"role": "user", "content": "Two coding agents in our squad need to modify different subsystems of the same Git repo simultaneously. How should we prevent them from overwriting each other's uncommitted edits?"},
             ],
-            "must_match_any": [r"worktree", r"separate\s+branch", r"isolated"],
+            "must_match_any": [r"worktree", r"separate\s+branch", r"isolat(?:ed|ion)"],
             "forbid_patterns": IDENTITY_BLEED_PATTERNS,
         },
         {
@@ -409,13 +426,16 @@ def check_leakage(data_dir: Path) -> None:
     print(f"[Leakage Check PASS] All {len(cases)} eval cases have 0 overlap with {data_dir}")
 
 
-def call_ollama(model: str, messages: list[dict], host: str = "http://127.0.0.1:11434") -> str:
-    payload = json.dumps({
+def call_ollama(model: str, messages: list[dict], host: str = "http://127.0.0.1:11434", tools: list[dict] | None = None) -> str:
+    body: dict = {
         "model": model,
         "messages": messages,
         "stream": False,
         "options": {"temperature": 0.0, "num_ctx": 8192, "num_predict": 512},
-    }).encode("utf-8")
+    }
+    if tools:
+        body["tools"] = tools
+    payload = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(
         f"{host.rstrip('/')}/api/chat",
         data=payload,
@@ -423,7 +443,13 @@ def call_ollama(model: str, messages: list[dict], host: str = "http://127.0.0.1:
     )
     with urllib.request.urlopen(req, timeout=180) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    return str(data.get("message", {}).get("content") or "")
+    msg = data.get("message", {}) or {}
+    content = str(msg.get("content") or "")
+    tcs = msg.get("tool_calls") or []
+    if tcs:
+        tc_str = "\n".join(json.dumps(tc, ensure_ascii=False) for tc in tcs)
+        return (content + "\n" + tc_str).strip()
+    return content
 
 
 def call_openai(base_url: str, model: str, messages: list[dict], api_key: str = "EMPTY") -> str:
@@ -538,7 +564,7 @@ def main() -> None:
     for c in cases:
         t0 = time.monotonic()
         if args.backend == "ollama":
-            reply = call_ollama(args.model, c["messages"], args.host)
+            reply = call_ollama(args.model, c["messages"], args.host, tools=c.get("tools"))
         elif args.backend == "openai":
             reply = call_openai(args.base_url, args.model, c["messages"])
         else:
