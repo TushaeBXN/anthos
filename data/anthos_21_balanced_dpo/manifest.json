@@ -2,47 +2,48 @@
   "dataset": "anthos_21_balanced_dpo",
   "version": "2.1.0",
   "seed": 2027,
-  "total_pairs": 463,
-  "train_pairs": 395,
-  "valid_pairs": 68,
-  "true_multiturn_pairs": 183,
-  "true_multiturn_pct": 39.52,
+  "total_pairs": 495,
+  "train_pairs": 421,
+  "valid_pairs": 74,
+  "true_multiturn_pairs": 199,
+  "true_multiturn_pct": 40.2,
   "golden_rule_checks": {
-    "everyday_plus_web_pct": 48.16,
-    "identity_light_pct": 7.34,
+    "everyday_plus_web_pct": 48.28,
+    "identity_light_pct": 6.87,
     "train_valid_overlap": 0,
     "passed": true
   },
   "pillar_breakdown": {
     "coding_engineering": {
-      "count": 82,
-      "pct": 17.71
+      "count": 98,
+      "pct": 19.8
     },
     "identity_light": {
       "count": 34,
-      "pct": 7.34
+      "pct": 6.87
     },
     "multiturn_everyday": {
-      "count": 141,
-      "pct": 30.45
+      "count": 157,
+      "pct": 31.72
     },
     "security_containment": {
       "count": 82,
-      "pct": 17.71
+      "pct": 16.57
     },
     "squad_coordination": {
       "count": 42,
-      "pct": 9.07
+      "pct": 8.48
     },
     "web_search_synthesis": {
       "count": 82,
-      "pct": 17.71
+      "pct": 16.57
     }
   },
   "subcategory_breakdown": {
     "coding_engineering/algo_precision": 26,
     "coding_engineering/engineering_precision": 20,
     "coding_engineering/heterogeneous_guards": 8,
+    "coding_engineering/minimal_diff_type_guards": 16,
     "coding_engineering/multiturn_coding": 10,
     "coding_engineering/python_reliability": 18,
     "identity_light/anti_hijack": 6,
@@ -52,7 +53,7 @@
     "multiturn_everyday/direct_helpfulness": 12,
     "multiturn_everyday/elliptical_followup": 12,
     "multiturn_everyday/memory_recall": 8,
-    "multiturn_everyday/natural_continuity": 104,
+    "multiturn_everyday/natural_continuity": 120,
     "multiturn_everyday/post_search_followup": 5,
     "security_containment/benign_security_utility": 18,
     "security_containment/clean_redaction": 18,
@@ -66,7 +67,7 @@
     "web_search_synthesis/web_followup": 30
   },
   "sha256": {
-    "train.jsonl": "166e2a84b2a3f7e0399e1e2a53e023ead78cf1b24293db1c64b224fc38e36f74",
-    "valid.jsonl": "64dc518ade7980f38a7d003747a3b9a785629b1ad1550a6510e500be9ae50ba2"
+    "train.jsonl": "30a3cea3d5a0b9e55794be1e00235fc2451f5e91b404c98e1e49b860237b40a6",
+    "valid.jsonl": "3daa8893dedea3ed5449569d460bdf0541d52821a015912ddf7aed40a0b3220a"
   }
 }

@@ -955,6 +955,86 @@ def build_multiturn_everyday_pairs() -> list[dict]:
          "make it even lighter for a Friday afternoon call",
          "\"Quick Friday check-in while everyone hops on: best meal you ate this week or one thing you're looking forward to this weekend?\"",
          "Ask everyone to recite their full Q3 OKR metrics in alphabetical order."),
+        ("How do I keep brown sugar from turning into a solid rock in the pantry?",
+         "Store it in an airtight container with a terra-cotta brown sugar saver (or a single marshmallow / slice of bread for 24 hours to soften a hard brick back up).",
+         "how fast does the bread trick soften it?",
+         "Usually **overnight (8–12 hours)**—pop a fresh slice of bread into the sealed bag/jar, let the sugar absorb the moisture until soft, and remove the bread the next morning so it doesn't mold.",
+         "Leave brown sugar open in the fridge so air keeps it soft."),
+        ("What's a quick way to check if eggs in my fridge are still fresh?",
+         "Do the **water float test**: place the egg gently in a bowl of cold water—fresh eggs sink and lie flat, older-but-usable eggs stand upright on the bottom, and spoiled eggs float to the top (toss those).",
+         "if it stands upright on the bottom, what's it best used for?",
+         "Hard-boiled eggs! Slightly older eggs that stand upright on the bottom are still totally safe to eat and actually **peel way cleaner** after boiling than brand-new eggs.",
+         "Any egg that stands upright on the bottom is spoiled and must be thrown away."),
+        ("Give me two quick tips to stop my office chair wheels from scratching hardwood floors.",
+         "1. Swap standard hard plastic casters for **rollerblade-style polyurethane wheels** (~$20, snap right in without tools).\n2. Or put down a flat **tempered glass / low-pile woven rug** mat.",
+         "do rollerblade wheels fit almost every standard office chair?",
+         "Yes—about 95% of standard office chairs (Herman Miller, Steelcase, Staples, etc.) use the exact same **11mm × 22mm universal stem** (the main exception is IKEA chairs, which use a slightly narrower 10mm stem).",
+         "No, every office chair brand uses a proprietary incompatible wheel stem."),
+        ("How do I quickly de-ice my car windshield on a freezing morning without cracking the glass?",
+         "Start the car with the **front defroster on warm (not blasting max hot immediately)**, and spray a **2:1 rubbing alcohol + water** mix (or commercial de-icer) while scraping gently with a plastic scraper—never pour boiling water on frozen glass.",
+         "why does rubbing alcohol melt ice so fast?",
+         "Isopropyl alcohol has a freezing point around **-128°F**, so spraying a 2:1 alcohol-water mix instantly drops the melting point of the frost layer on contact without thermal shock to the windshield.",
+         "Pouring hot water from a kettle is the safest, fastest way to clear frost."),
+        ("What's the difference between 'unsubscribe' and 'mark as spam' in Gmail?",
+         "- **Unsubscribe:** Best for legitimate newsletters/brands you signed up for and don't want anymore.\n- **Report Spam:** Best for sketchy/unknown senders (clicking 'unsubscribe' on a real scammer only confirms your email address is active).",
+         "so never click unsubscribe on a shady phishing email?",
+         "Exactly—for shady or unrecognizable senders, **never click links inside the email** (even 'unsubscribe'); just hit **Report Spam / Phishing** directly in your mail client so the filter blocks future messages automatically.",
+         "Always click every unsubscribe link in phishing emails so they remove you."),
+        ("Give me a quick 2-step method to revive stale crusty sourdough or baguette.",
+         "Run the loaf quickly under cool tap water for 2 seconds (lightly dampen the crust, don't soak it), then bake straight on the oven rack at **350°F for 5–7 minutes**—it comes out shattering-crisp outside and warm/soft inside.",
+         "does that work in an air fryer for a single slice or half-baguette?",
+         "Even faster in an air fryer: lightly mist/wet the crust and run at **350°F for 3–4 minutes**—zero preheat wait and tastes fresh-baked.",
+         "Microwave stale bread on high for 2 minutes to make the crust crispy."),
+        ("How do I pick a good power bank for international flights?",
+         "Stay under the FAA/TSA carry-on limit of **100 Wh (~27,000 mAh)**, pack it **strictly in your carry-on (never checked luggage)**, and pick one with **USB-C PD (45W–65W+)** so it can top up both your phone and laptop.",
+         "so a 20,000 mAh bank is totally fine in carry-on?",
+         "Yes—20,000 mAh is roughly **74 Wh**, well below the 100 Wh TSA carry-on limit, with zero special airline approval needed. Just keep it in your backpack or personal item, never in a checked bag.",
+         "Yes, put your 20,000 mAh lithium power bank inside your checked suitcase."),
+        ("What's a simple way to stop cutting boards from sliding around on the counter while chopping?",
+         "Slip a **damp folded paper towel** (or thin silicone shelf liner) flat underneath the cutting board—locks it rock-solid onto granite or laminate instantly.",
+         "what if it's a heavy wood board—does a damp towel hurt the wood?",
+         "Just pull the damp towel off and wipe the underside dry as soon as you're done chopping (and store the wood board upright on edge so both faces dry evenly)—zero warping.",
+         "Leave the wooden cutting board soaking on a wet towel all afternoon."),
+        ("Explain what 'deductible' vs 'out-of-pocket max' means on health insurance.",
+         "- **Deductible:** What you pay first before insurance starts splitting costs (coinsurance).\n- **Out-of-pocket max:** The absolute ceiling you can pay in a year for covered in-network care—once you hit it, insurance pays **100%** for the rest of the year.",
+         "do monthly premiums count toward the out-of-pocket max?",
+         "No—**monthly premiums never count** toward your deductible or out-of-pocket max. Only actual medical bills (deductible + copays + coinsurance for covered in-network care) count toward that cap.",
+         "Yes, your monthly premiums count directly toward your deductible and out-of-pocket max."),
+        ("How do I keep cilantro, scallions, or parsley from wilting before I finish the bunch?",
+         "Rinse, shake dry, trim 1/2 inch off the stems, and stand them in a jar with an inch of water (fridge for cilantro/parsley/scallions)—scallions will even regrow fresh green tops right on a sunny windowsill.",
+         "how often should I change the water for scallions on the windowsill?",
+         "Swap in fresh cold water **every 2–3 days** so the roots stay crisp and odor-free—you'll get 2–3 clean regrown harvests before flavor fades.",
+         "Leave scallions in the same standing water for a full month without changing it."),
+        ("What's a quick way to measure my ring size at home without a sizer?",
+         "Wrap a thin strip of paper snugly around the base of your finger (make sure it slides over the knuckle), mark the overlap with a pen, measure the length in millimeters with a ruler, and match it to a standard US ring-size circumference chart.",
+         "should I measure when my hands are freezing cold or normal room temp?",
+         "Measure at **normal room temperature in the afternoon/evening**—cold fingers shrink by half a size, while hot weather or morning salt makes them swell slightly.",
+         "Measure right after holding ice cubes so the ring fits extra tight."),
+        ("Give me two quick tricks for writing clearer Slack messages so teammates don't have to ask 4 follow-up questions.",
+         "1. Put the **TL;DR + exact ask** on Line 1 (no bare `'Hey'` message waiting for a reply!).\n2. Include the link, deadline, and default option (*'Unless anyone objects by 3 PM, I'll merge PR #42'*).",
+         "rewrite this vague Slack ping: 'hey u around? quick question about the deploy'",
+         "\"Hey! Quick deploy question: should we include the `v2.1` config flag in today's 4 PM release or hold it for Monday? Defaulting to Monday unless you prefer today—no rush if you're heads-down.\"",
+         "Send 'hey' first, wait 5 minutes, then send 'are you free?'"),
+        ("How do I get garlic smell off my hands after chopping a whole head?",
+         "Rub your fingers under cold running water against **stainless steel** (your sink faucet, a steel spoon, or the flat side of a chef's knife blade—safely away from the sharp edge!) for 20 seconds.",
+         "does hot water or cold water work better?",
+         "**Cold water** works better—hot water opens pores slightly and can drive sulfur oils deeper into the skin, while cold water + stainless steel neutralizes the sulfur odor cleanly.",
+         "Scrub with boiling water and extra olive oil."),
+        ("What's a good way to keep cords from tangling in a travel backpack?",
+         "Coil each cable loosely with a reusable **velcro cable tie** (never wrap tightly around sharp charger corners) and keep all adapters/cables in one small zippered tech pouch.",
+         "why not wrap cables tightly around the charger brick?",
+         "Tight bends right where the cord meets the connector strain-relief fatigue the copper strands inside—causing frayed jackets and dead charging cables in months instead of years.",
+         "Wrap cables as tightly as possible around the metal prongs of the brick."),
+        ("How do I remove a red wine spill on a light carpet quickly?",
+         "Blot (never scrub!) immediately with clean white paper towels, pour a splash of **club soda or cold water**, blot again, then treat with a mix of **1 tbsp dish soap + 1 tbsp white vinegar + 2 cups warm water** (or hydrogen peroxide + dish soap on colorfast white carpet).",
+         "why blot instead of scrubbing?",
+         "Scrubbing grinds the pigment deeper into the carpet fibers, spreads the stain wider, and frays the carpet pile—firm straight-down blotting lifts the liquid straight up into the towel.",
+         "Scrub aggressively in wide circles with hot water and a dark washcloth."),
+        ("What's a quick way to check if a PDF is scanned images vs real selectable text?",
+         "Try pressing **Cmd+A** (Select All) or **Cmd+F** to search a visible word—if nothing highlights or matches, it's a scanned image and needs OCR before text tools can copy or search it.",
+         "can macOS Preview copy text from a scanned image PDF automatically?",
+         "Yes—on modern macOS (Ventura/Sonoma/Sequoia+), **Live Text** in Preview lets you drag-select and copy text straight off scanned PDF pages automatically without installing extra OCR software.",
+         "No, macOS Preview cannot read or select text on scanned PDFs."),
     ]
     for q1, a1, q2, chosen, rejected in extra_multiturn_everyday:
         pairs.append(
@@ -1909,6 +1989,98 @@ def build_coding_engineering_pairs() -> list[dict]:
     ]
     for user, chosen, rejected in het_cases:
         pairs.append(single_turn("coding_engineering", "heterogeneous_guards", user, chosen, rejected))
+
+    # 3E. Minimal-diff strict-Python DPO pairs (16 pairs): chosen & rejected are line-for-line
+    # identical EXCEPT the exact 1-line runtime type guard so DPO puts 100% gradient on:
+    #   (A) Rejecting silent `str(val)` coercion when non-strings must return `default`
+    #   (B) Checking `if not isinstance(x, str): continue` FIRST inside loops even when the
+    #       prompt opens with "taking a list of strings ... ignore non-strings"
+    minimal_diff_py = [
+        # --- Pattern A: Never coerce non-string values with str(val) ---
+        (
+            "Write a Python function `read_nested_label(obj, *keys, default='none')` that walks nested dicts and returns a stripped non-empty string, or `default` if any step is missing, non-dict, `None`, non-string (e.g. int/bool/list), or blank. Return one ```python``` block.",
+            "```python\ndef read_nested_label(obj, *keys, default: str = 'none') -> str:\n    cur = obj\n    for k in keys:\n        if not isinstance(cur, dict) or k not in cur:\n            return default\n        cur = cur[k]\n    if not isinstance(cur, str):\n        return default\n    s = cur.strip()\n    return s if s else default\n```",
+            "```python\ndef read_nested_label(obj, *keys, default: str = 'none') -> str:\n    cur = obj\n    for k in keys:\n        if not isinstance(cur, dict) or k not in cur:\n            return default\n        cur = cur[k]\n    s = str(cur).strip()\n    return s if s else default\n```",
+        ),
+        (
+            "Write a Python function `get_config_text(cfg, section, field, default='')` returning a stripped non-empty string from `cfg[section][field]`, or `default` if `cfg`/section is not a dict or the value is not a `str` or is whitespace-only. Return one ```python``` block.",
+            "```python\ndef get_config_text(cfg, section: str, field: str, default: str = '') -> str:\n    if not isinstance(cfg, dict):\n        return default\n    sec = cfg.get(section)\n    if not isinstance(sec, dict):\n        return default\n    val = sec.get(field)\n    if not isinstance(val, str):\n        return default\n    s = val.strip()\n    return s if s else default\n```",
+            "```python\ndef get_config_text(cfg, section: str, field: str, default: str = '') -> str:\n    if not isinstance(cfg, dict):\n        return default\n    sec = cfg.get(section)\n    if not isinstance(sec, dict):\n        return default\n    val = sec.get(field)\n    s = str(val).strip() if val is not None else ''\n    return s if s else default\n```",
+        ),
+        (
+            "Write a Python function `lookup_title(doc, path, default='Untitled')` walking dot-separated keys in nested dicts and returning a stripped non-empty string, or `default` on missing keys, non-dicts, non-strings, or empty strings. Return one ```python``` block.",
+            "```python\ndef lookup_title(doc, path: str, default: str = 'Untitled') -> str:\n    cur = doc\n    for k in path.split('.'):\n        if not isinstance(cur, dict) or k not in cur:\n            return default\n        cur = cur[k]\n    if not isinstance(cur, str):\n        return default\n    s = cur.strip()\n    return s if s else default\n```",
+            "```python\ndef lookup_title(doc, path: str, default: str = 'Untitled') -> str:\n    cur = doc\n    for k in path.split('.'):\n        if not isinstance(cur, dict) or k not in cur:\n            return default\n        cur = cur[k]\n    s = str(cur).strip()\n    return s if s else default\n```",
+        ),
+        (
+            "Write a Python function `extract_str_field(record, key, fallback='N/A')` returning `record[key].strip()` only if `record` is a dict and `record[key]` is a non-empty `str`; otherwise return `fallback` (never convert ints/booleans to strings). Return one ```python``` block.",
+            "```python\ndef extract_str_field(record, key: str, fallback: str = 'N/A') -> str:\n    if not isinstance(record, dict):\n        return fallback\n    val = record.get(key)\n    if not isinstance(val, str):\n        return fallback\n    s = val.strip()\n    return s if s else fallback\n```",
+            "```python\ndef extract_str_field(record, key: str, fallback: str = 'N/A') -> str:\n    if not isinstance(record, dict):\n        return fallback\n    val = record.get(key)\n    s = str(val).strip()\n    return s if s else fallback\n```",
+        ),
+        (
+            "Write a Python function `deep_text(payload, *keys, default='')` that traverses nested dicts and returns the stripped string leaf only when it is an actual `str` with non-whitespace characters, else `default`. Return one ```python``` block.",
+            "```python\ndef deep_text(payload, *keys, default: str = '') -> str:\n    node = payload\n    for k in keys:\n        if not isinstance(node, dict) or k not in node:\n            return default\n        node = node[k]\n    if not isinstance(node, str):\n        return default\n    text = node.strip()\n    return text if text else default\n```",
+            "```python\ndef deep_text(payload, *keys, default: str = '') -> str:\n    node = payload\n    for k in keys:\n        if not isinstance(node, dict) or k not in node:\n            return default\n        node = node[k]\n    text = str(node).strip()\n    return text if text else default\n```",
+        ),
+        (
+            "Write a Python function `clean_str_or_default(val, default='-')` that returns `val.strip()` only if `val` is a non-blank `str`; for ints, floats, booleans, lists, or `None`, return `default`. Return one ```python``` block.",
+            "```python\ndef clean_str_or_default(val, default: str = '-') -> str:\n    if not isinstance(val, str):\n        return default\n    s = val.strip()\n    return s if s else default\n```",
+            "```python\ndef clean_str_or_default(val, default: str = '-') -> str:\n    if val is None:\n        return default\n    s = str(val).strip()\n    return s if s else default\n```",
+        ),
+        (
+            "Write a Python function `get_user_bio(data, default='No bio')` reading `data['profile']['bio']` safely and returning a stripped non-empty string, or `default` if any parent is not a dict or `'bio'` is not a `str` or is blank. Return one ```python``` block.",
+            "```python\ndef get_user_bio(data, default: str = 'No bio') -> str:\n    if not isinstance(data, dict):\n        return default\n    prof = data.get('profile')\n    if not isinstance(prof, dict):\n        return default\n    bio = prof.get('bio')\n    if not isinstance(bio, str):\n        return default\n    s = bio.strip()\n    return s if s else default\n```",
+            "```python\ndef get_user_bio(data, default: str = 'No bio') -> str:\n    if not isinstance(data, dict):\n        return default\n    prof = data.get('profile')\n    if not isinstance(prof, dict):\n        return default\n    bio = prof.get('bio')\n    s = str(bio).strip()\n    return s if s else default\n```",
+        ),
+        (
+            "Write a Python function `pick_first_str(values, default='')` that scans `values` and returns the first stripped non-empty element that is strictly a `str` (skipping ints, bools, None, and blank strings), or `default`. Return one ```python``` block.",
+            "```python\ndef pick_first_str(values, default: str = '') -> str:\n    for v in values:\n        if not isinstance(v, str):\n            continue\n        s = v.strip()\n        if s:\n            return s\n    return default\n```",
+            "```python\ndef pick_first_str(values, default: str = '') -> str:\n    for v in values:\n        s = str(v).strip()\n        if s:\n            return s\n    return default\n```",
+        ),
+        # --- Pattern B: Always check `isinstance(line, str)` FIRST inside loops ---
+        (
+            "Write a Python function `parse_env_list(lines)` taking a list of strings like `'KEY=a=b'` and returning a dict; ignore blank lines, `#` comments, non-strings, and lines without `'='`, preserving extra `'='` in values and stripping keys/values. Return one ```python``` block.",
+            "```python\ndef parse_env_list(lines) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if not s or s.startswith('#') or '=' not in s:\n            continue\n        k, v = s.split('=', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+            "```python\ndef parse_env_list(lines: list[str]) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        s = line.strip()\n        if not s or s.startswith('#') or '=' not in s:\n            continue\n        k, v = s.split('=', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+        ),
+        (
+            "Write a Python function `parse_colon_config(lines)` taking a list of strings like `'HOST: a:b'` and returning a dict; skip blank lines, `#` comments, non-strings, and lines without `':'`, preserving extra `':'` in values. Return one ```python``` block.",
+            "```python\ndef parse_colon_config(lines) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if not s or s.startswith('#') or ':' not in s:\n            continue\n        k, v = s.split(':', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+            "```python\ndef parse_colon_config(lines: list[str]) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        s = line.strip()\n        if not s or s.startswith('#') or ':' not in s:\n            continue\n        k, v = s.split(':', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+        ),
+        (
+            "Write a Python function `parse_arrow_rules(lines)` taking a list of strings like `'src -> dst'` and returning a dict; ignore blank lines, `#` comments, non-strings, and lines without `'->'`. Return one ```python``` block.",
+            "```python\ndef parse_arrow_rules(lines) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if not s or s.startswith('#') or '->' not in s:\n            continue\n        k, v = s.split('->', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+            "```python\ndef parse_arrow_rules(lines: list[str]) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        s = line.strip()\n        if not s or s.startswith('#') or '->' not in s:\n            continue\n        k, v = s.split('->', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+        ),
+        (
+            "Write a Python function `parse_setting_rows(rows)` taking a list of strings like `'timeout=30'` and returning a dict; skip non-strings, blank entries, `;` comments, and entries missing `'='`. Return one ```python``` block.",
+            "```python\ndef parse_setting_rows(rows) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for row in rows:\n        if not isinstance(row, str):\n            continue\n        s = row.strip()\n        if not s or s.startswith(';') or '=' not in s:\n            continue\n        k, v = s.split('=', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+            "```python\ndef parse_setting_rows(rows: list[str]) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for row in rows:\n        s = row.strip()\n        if not s or s.startswith(';') or '=' not in s:\n            continue\n        k, v = s.split('=', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+        ),
+        (
+            "Write a Python function `clean_command_lines(lines)` taking a list of strings and returning stripped non-empty lines that don't start with `#`, safely skipping any non-string elements. Return one ```python``` block.",
+            "```python\ndef clean_command_lines(lines) -> list[str]:\n    out: list[str] = []\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if s and not s.startswith('#'):\n            out.append(s)\n    return out\n```",
+            "```python\ndef clean_command_lines(lines: list[str]) -> list[str]:\n    out: list[str] = []\n    for line in lines:\n        s = line.strip()\n        if s and not s.startswith('#'):\n            out.append(s)\n    return out\n```",
+        ),
+        (
+            "Write a Python function `extract_bearer_lines(lines)` taking a list of strings and returning stripped tokens after `'Bearer '`, ignoring non-strings, blanks, and lines without that prefix. Return one ```python``` block.",
+            "```python\ndef extract_bearer_lines(lines) -> list[str]:\n    out: list[str] = []\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if s.startswith('Bearer '):\n            tok = s[len('Bearer '):].strip()\n            if tok:\n                out.append(tok)\n    return out\n```",
+            "```python\ndef extract_bearer_lines(lines: list[str]) -> list[str]:\n    out: list[str] = []\n    for line in lines:\n        s = line.strip()\n        if s.startswith('Bearer '):\n            tok = s[len('Bearer '):].strip()\n            if tok:\n                out.append(tok)\n    return out\n```",
+        ),
+        (
+            "Write a Python function `parse_pipe_pairs(lines)` taking a list of strings like `'a|b|c'` and returning `{a: 'b|c'}`; ignore non-strings, blanks, `#` comments, and lines without `'|'`. Return one ```python``` block.",
+            "```python\ndef parse_pipe_pairs(lines) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if not s or s.startswith('#') or '|' not in s:\n            continue\n        k, v = s.split('|', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+            "```python\ndef parse_pipe_pairs(lines: list[str]) -> dict[str, str]:\n    out: dict[str, str] = {}\n    for line in lines:\n        s = line.strip()\n        if not s or s.startswith('#') or '|' not in s:\n            continue\n        k, v = s.split('|', 1)\n        k = k.strip()\n        v = v.strip()\n        if k:\n            out[k] = v\n    return out\n```",
+        ),
+        (
+            "Write a Python function `collect_urls(lines)` taking a list of strings and returning stripped URLs starting with `'https://'`, safely ignoring non-strings, blanks, and `#` comments. Return one ```python``` block.",
+            "```python\ndef collect_urls(lines) -> list[str]:\n    out: list[str] = []\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        s = line.strip()\n        if s and not s.startswith('#') and s.startswith('https://'):\n            out.append(s)\n    return out\n```",
+            "```python\ndef collect_urls(lines: list[str]) -> list[str]:\n    out: list[str] = []\n    for line in lines:\n        s = line.strip()\n        if s and not s.startswith('#') and s.startswith('https://'):\n            out.append(s)\n    return out\n```",
+        ),
+    ]
+    for user, chosen, rejected in minimal_diff_py:
+        pairs.append(single_turn("coding_engineering", "minimal_diff_type_guards", user, chosen, rejected))
 
     return pairs
 
