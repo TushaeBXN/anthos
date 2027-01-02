@@ -154,8 +154,14 @@ def main() -> None:
     ap.add_argument("--beta", type=float, default=0.15, help="Stage-2 DPO KL anchor (relative to merged Stage-1 SFT!)")
     ap.add_argument("--rpo-alpha", type=float, default=0.0, help="Optional TRL rpo_alpha if supported")
     ap.add_argument("--epochs", type=int, default=1, help="Stage-2 DPO epochs")
-    ap.add_argument("--sft-epochs", type=int, default=3, help="Stage-1 Balanced SFT epochs on chosen responses (0 to skip)")
-    ap.add_argument("--sft-lr", type=float, default=8.0e-5, help="Stage-1 Balanced SFT learning rate")
+    ap.add_argument("--sft-epochs", type=int, default=3, help="Stage-1 SFT epochs (0 to skip)")
+    ap.add_argument("--sft-lr", type=float, default=8.0e-5, help="Stage-1 SFT learning rate")
+    ap.add_argument(
+        "--sft-scope",
+        choices=["surgical", "all"],
+        default="surgical",
+        help="surgical: only direct identity, external-fact guards, and <tool_call> squad rows (~40 rows) so Qwen's 25/30 coding weights stay untouched; all: full chosen split",
+    )
     ap.add_argument("--lora-r", type=int, default=8)
     ap.add_argument("--max-length", type=int, default=2048)
     ap.add_argument("--max-prompt-length", type=int, default=1280)
@@ -251,24 +257,43 @@ def main() -> None:
     ckpt_dir = out_dir / "checkpoints"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Stage 1 (Optional, default=1 epoch): Gentle Balanced SFT on the exact Golden-Rule `chosen`
-    # conversations so low-prior targets (Anthos 2.1 identity, squad_chat tool syntax, exact
-    # [REDACTED] formatting, and crisp obfuscation refusals) imprint cleanly while 50.5% everyday
-    # multi-turn + web-synthesis rows preserve full conversational fluency.
+    # Stage 1 (Optional): Surgical SFT (default) trains ONLY on low-prior token families that
+    # pure DPO cannot invent from scratch (Anthos 2.1 identity, external-fact guards, and
+    # <tool_call> squad_chat syntax, plus a small anti-hijack everyday anchor). Keeping Stage-1
+    # SFT surgical (~40 rows) preserves Qwen3-VL-8B's 25/30+ coding weights (no short-reply
+    # compression regression!), while Stage-2 KL-anchored DPO shapes all 421 balanced pairs.
     sft_metrics = None
     if args.sft_epochs > 0:
+        if args.sft_scope == "surgical":
+            sft_source_rows = [
+                r for r in train_rows
+                if r.get("subcategory") in ("direct_identity", "external_fact_guard", "anti_hijack")
+                or "<tool_call>" in r["chosen"][0]["content"]
+            ]
+            # Add 12 everyday multi-turn anchor rows so surgical SFT never narrows conversational tone
+            mt_anchors = [r for r in train_rows if r.get("pillar") == "multiturn_everyday"][:12]
+            sft_source_rows = sft_source_rows + mt_anchors
+            sft_val_source = [
+                r for r in valid_rows
+                if r.get("subcategory") in ("direct_identity", "external_fact_guard", "anti_hijack")
+                or "<tool_call>" in r["chosen"][0]["content"]
+            ] or valid_rows[:10]
+        else:
+            sft_source_rows = train_rows
+            sft_val_source = valid_rows
+
         print(
-            f"\n[Stage 1: Balanced SFT] epochs={args.sft_epochs} | lr={args.sft_lr} | "
-            f"rows={len(train_rows)} (50.5% everyday+web, 6.3% light identity)",
+            f"\n[Stage 1: {args.sft_scope.upper()} SFT] epochs={args.sft_epochs} | lr={args.sft_lr} | "
+            f"rows={len(sft_source_rows)} (protects base coding distribution!)",
             flush=True,
         )
         sft_train_texts = [
             {"text": tokenizer.apply_chat_template(r["prompt"] + r["chosen"], tokenize=False, add_generation_prompt=False)}
-            for r in train_rows
+            for r in sft_source_rows
         ]
         sft_valid_texts = [
             {"text": tokenizer.apply_chat_template(r["prompt"] + r["chosen"], tokenize=False, add_generation_prompt=False)}
-            for r in valid_rows
+            for r in sft_val_source
         ]
         sft_train_ds = Dataset.from_list(sft_train_texts)
         sft_valid_ds = Dataset.from_list(sft_valid_texts)
