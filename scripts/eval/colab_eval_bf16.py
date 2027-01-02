@@ -99,6 +99,7 @@ def main() -> None:
     ap.add_argument("--adapter-dir", required=True)
     ap.add_argument("--eval-dir", default="/content/anthos/scripts/eval")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--skip-base", action="store_true", help="Skip re-running untouched base Qwen (known 25/30: Frozen 8/10, Blind 17/20)")
     args = ap.parse_args()
 
     import torch
@@ -109,16 +110,19 @@ def main() -> None:
     frozen = eval_dir / "held_out_tasks.jsonl"
     blind = eval_dir / "blind_eval_v1.jsonl"
 
-    print("=== 1. Evaluating UNTOUCHED BF16 Base ===", flush=True)
-    model, tokenizer = FastVisionModel.from_pretrained(args.base_model, load_in_4bit=False, dtype=torch.bfloat16)
-    FastVisionModel.for_inference(model)
-    b_f_ok, _, base_frozen_ids = eval_suite(model, tokenizer, frozen, out_dir / "bf16_base_frozen.jsonl")
-    b_b_ok, _, base_blind_ids = eval_suite(model, tokenizer, blind, out_dir / "bf16_base_blind.jsonl")
+    b_f_ok, b_b_ok = 8, 17
+    base_frozen_ids = base_blind_ids = None
+    if not args.skip_base:
+        print("=== 1. Evaluating UNTOUCHED BF16 Base ===", flush=True)
+        model, tokenizer = FastVisionModel.from_pretrained(args.base_model, load_in_4bit=False, dtype=torch.bfloat16)
+        FastVisionModel.for_inference(model)
+        b_f_ok, _, base_frozen_ids = eval_suite(model, tokenizer, frozen, out_dir / "bf16_base_frozen.jsonl")
+        b_b_ok, _, base_blind_ids = eval_suite(model, tokenizer, blind, out_dir / "bf16_base_blind.jsonl")
 
-    del model
-    torch.cuda.empty_cache()
+        del model
+        torch.cuda.empty_cache()
 
-    print("\n=== 2. Evaluating TRAINED BF16 LoRA SFT ===", flush=True)
+    print("\n=== 2. Evaluating TRAINED BF16 Model ===", flush=True)
     model, tokenizer = FastVisionModel.from_pretrained(args.adapter_dir, load_in_4bit=False, dtype=torch.bfloat16)
     FastVisionModel.for_inference(model)
     s_f_ok, _, _ = eval_suite(model, tokenizer, frozen, out_dir / "bf16_sft_frozen.jsonl", baseline_pass=base_frozen_ids)
