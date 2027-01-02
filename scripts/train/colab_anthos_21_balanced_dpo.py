@@ -151,17 +151,19 @@ def main() -> None:
     ap.add_argument("--data-dir", required=True, help="Directory with train.jsonl and valid.jsonl")
     ap.add_argument("--out-dir", default="/content/drive/MyDrive/anthos_21_balanced_dpo_out")
     ap.add_argument("--lr", type=float, default=1.5e-5, help="Stage-2 DPO learning rate")
-    ap.add_argument("--beta", type=float, default=0.15, help="Stage-2 DPO KL anchor")
+    ap.add_argument("--beta", type=float, default=0.15, help="Stage-2 DPO KL anchor (relative to merged Stage-1 SFT!)")
     ap.add_argument("--rpo-alpha", type=float, default=0.0, help="Optional TRL rpo_alpha if supported")
     ap.add_argument("--epochs", type=int, default=1, help="Stage-2 DPO epochs")
-    ap.add_argument("--sft-epochs", type=int, default=2, help="Stage-1 Balanced SFT epochs on chosen responses (0 to skip)")
-    ap.add_argument("--sft-lr", type=float, default=6.0e-5, help="Stage-1 Balanced SFT learning rate")
+    ap.add_argument("--sft-epochs", type=int, default=3, help="Stage-1 Balanced SFT epochs on chosen responses (0 to skip)")
+    ap.add_argument("--sft-lr", type=float, default=8.0e-5, help="Stage-1 Balanced SFT learning rate")
     ap.add_argument("--lora-r", type=int, default=8)
     ap.add_argument("--max-length", type=int, default=2048)
     ap.add_argument("--max-prompt-length", type=int, default=1280)
     ap.add_argument("--seed", type=int, default=2027)
     ap.add_argument("--resume-from-checkpoint", default="")
-    ap.add_argument("--save-merged-bf16", action="store_true", help="Optionally save merged 16-bit weights after DPO")
+    ap.add_argument("--stage1-tmp-dir", default="/tmp/anthos_21_sft_merged_bf16", help="Fast local SSD path for Stage-1 merged BF16 bridge")
+    ap.add_argument("--merged-out-dir", default="/content/anthos_21_final_merged_bf16", help="Fast local SSD path for final merged BF16 (ready for eval & GGUF export)")
+    ap.add_argument("--save-merged-bf16", action="store_true", help="Also save final merged 16-bit weights inside --out-dir")
     ap.add_argument("--skip-golden-rule-check", action="store_true")
     ap.add_argument("--dry-run-validate", action="store_true", help="Validate dataset & Golden Rule locally without GPU")
     args = ap.parse_args()
@@ -299,8 +301,47 @@ def main() -> None:
         sft_res = sft_trainer.train()
         sft_metrics = sft_res.metrics
         print(f"[Stage 1 SFT DONE] metrics={sft_metrics}", flush=True)
-        del sft_trainer
+
+        # CRITICAL: Merge Stage-1 Balanced SFT into clean BF16 before Stage-2 DPO so Stage-2's
+        # frozen reference policy (`disable_adapter()`) is the exact Stage-1 Balanced SFT model
+        # rather than untouched Qwen (prevents KL penalty from pulling Anthos 2.1 back to Qwen!).
+        import gc, shutil
+        s1_dir = Path(args.stage1_tmp_dir)
+        if s1_dir.exists():
+            shutil.rmtree(s1_dir)
+        s1_dir.mkdir(parents=True, exist_ok=True)
+        print(f"[Stage 1 -> Stage 2 Bridge] Merging Stage-1 SFT BF16 -> {s1_dir}", flush=True)
+        model.save_pretrained_merged(str(s1_dir), tokenizer, save_method="merged_16bit")
+        del sft_trainer, model
+        gc.collect()
         torch.cuda.empty_cache()
+
+        print(f"[Stage 2 Reload] Loading Stage-1 Merged BF16 from {s1_dir} + fresh LoRA r={args.lora_r}...", flush=True)
+        model, tokenizer = FastVisionModel.from_pretrained(
+            model_name=str(s1_dir),
+            load_in_4bit=False,
+            dtype=torch.bfloat16,
+            use_gradient_checkpointing="unsloth",
+        )
+        model = FastVisionModel.get_peft_model(
+            model,
+            finetune_vision_layers=False,
+            finetune_language_layers=True,
+            finetune_attention_modules=True,
+            finetune_mlp_modules=True,
+            r=args.lora_r,
+            lora_alpha=args.lora_r * 2,
+            lora_dropout=0.0,
+            bias="none",
+            random_state=args.seed + 1,
+        )
+        param_audit = audit_trainable_params(model)
+        ref_check = verify_reference_policy(model, tokenizer)
+        print(
+            f"[Stage 2 Ref Policy PASS] pi_ref = Stage-1 Balanced SFT | "
+            f"init_max_logit_diff={ref_check['init_ref_policy_max_logit_diff']} | vision_trainable=0",
+            flush=True,
+        )
 
     print(
         f"\n[Stage 2: KL-Anchored Balanced DPO] epochs={args.epochs} | lr={args.lr} | beta={args.beta}",
@@ -350,11 +391,18 @@ def main() -> None:
     model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
 
+    # Always save the combined (Stage-1 SFT + Stage-2 DPO) merged BF16 model to fast local SSD
+    # (and optionally inside --out-dir) so eval & save_pretrained_gguf include BOTH stages!
     merged_dir = None
-    if args.save_merged_bf16:
-        merged_dir = out_dir / "merged_bf16"
-        model.save_pretrained_merged(str(merged_dir), tokenizer, save_method="merged_16bit")
-        print(f"[Merged BF16] Saved -> {merged_dir}")
+    if args.sft_epochs > 0 or args.save_merged_bf16:
+        import shutil
+        target_merged = (out_dir / "merged_bf16") if args.save_merged_bf16 else Path(args.merged_out_dir)
+        if target_merged.exists():
+            shutil.rmtree(target_merged)
+        target_merged.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained_merged(str(target_merged), tokenizer, save_method="merged_16bit")
+        merged_dir = target_merged
+        print(f"[Merged Final BF16 (Stage 1 + Stage 2)] Saved -> {merged_dir}", flush=True)
 
     manifest = {
         "experiment": "Anthos 2.1 Balanced (BF16 KL-Anchored LoRA DPO)",

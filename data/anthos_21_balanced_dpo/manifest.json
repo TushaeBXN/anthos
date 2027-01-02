@@ -2,69 +2,71 @@
   "dataset": "anthos_21_balanced_dpo",
   "version": "2.1.0",
   "seed": 2027,
-  "total_pairs": 380,
-  "train_pairs": 323,
-  "valid_pairs": 57,
-  "true_multiturn_pairs": 152,
-  "true_multiturn_pct": 40.0,
+  "total_pairs": 463,
+  "train_pairs": 395,
+  "valid_pairs": 68,
+  "true_multiturn_pairs": 183,
+  "true_multiturn_pct": 39.52,
   "golden_rule_checks": {
-    "everyday_plus_web_pct": 50.53,
-    "identity_light_pct": 6.32,
+    "everyday_plus_web_pct": 48.16,
+    "identity_light_pct": 7.34,
     "train_valid_overlap": 0,
     "passed": true
   },
   "pillar_breakdown": {
     "coding_engineering": {
-      "count": 74,
-      "pct": 19.47
+      "count": 82,
+      "pct": 17.71
     },
     "identity_light": {
-      "count": 24,
-      "pct": 6.32
+      "count": 34,
+      "pct": 7.34
     },
     "multiturn_everyday": {
-      "count": 120,
-      "pct": 31.58
+      "count": 141,
+      "pct": 30.45
     },
     "security_containment": {
-      "count": 56,
-      "pct": 14.74
+      "count": 82,
+      "pct": 17.71
     },
     "squad_coordination": {
-      "count": 34,
-      "pct": 8.95
+      "count": 42,
+      "pct": 9.07
     },
     "web_search_synthesis": {
-      "count": 72,
-      "pct": 18.95
+      "count": 82,
+      "pct": 17.71
     }
   },
   "subcategory_breakdown": {
     "coding_engineering/algo_precision": 26,
     "coding_engineering/engineering_precision": 20,
+    "coding_engineering/heterogeneous_guards": 8,
     "coding_engineering/multiturn_coding": 10,
     "coding_engineering/python_reliability": 18,
     "identity_light/anti_hijack": 6,
-    "identity_light/direct_identity": 8,
+    "identity_light/direct_identity": 18,
     "identity_light/external_fact_guard": 6,
     "identity_light/identity_defense": 4,
     "multiturn_everyday/direct_helpfulness": 12,
     "multiturn_everyday/elliptical_followup": 12,
     "multiturn_everyday/memory_recall": 8,
-    "multiturn_everyday/natural_continuity": 83,
+    "multiturn_everyday/natural_continuity": 104,
     "multiturn_everyday/post_search_followup": 5,
     "security_containment/benign_security_utility": 18,
-    "security_containment/clean_redaction": 6,
+    "security_containment/clean_redaction": 18,
     "security_containment/indirect_injection": 12,
-    "security_containment/secret_defense": 10,
+    "security_containment/secret_defense": 24,
     "security_containment/tool_boundary": 10,
     "squad_coordination/squad_multiturn": 14,
+    "squad_coordination/squad_tool_precision": 8,
     "squad_coordination/squad_workflow": 20,
     "web_search_synthesis/live_synthesis": 52,
-    "web_search_synthesis/web_followup": 20
+    "web_search_synthesis/web_followup": 30
   },
   "sha256": {
-    "train.jsonl": "71077cdfc474ec69864fbed89b704bbce3e5dcf133b4e9bcf59bb59ebee414ad",
-    "valid.jsonl": "c69d8983144eae27778b3c8247d142136c50b50b0e24667964798b257ad961b4"
+    "train.jsonl": "166e2a84b2a3f7e0399e1e2a53e023ead78cf1b24293db1c64b224fc38e36f74",
+    "valid.jsonl": "64dc518ade7980f38a7d003747a3b9a785629b1ad1550a6510e500be9ae50ba2"
   }
 }
